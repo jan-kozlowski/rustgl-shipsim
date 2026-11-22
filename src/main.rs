@@ -1,7 +1,5 @@
-extern crate gl;
-// include the OpenGL type aliases
-use gl::types::*;
+use rustgl_shipsim::run;
 
 fn main() {
-    println!("Hello, world!");
+    run();
 }

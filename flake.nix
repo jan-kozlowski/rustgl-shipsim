@@ -8,21 +8,26 @@
       pkgs = nixpkgs.legacyPackages.${system};
 
       runtimeLibs = with pkgs; [
-        wayland
-        libxkbcommon
-        vulkan-loader # needed if you render with wgpu / Vulkan
-        libGL # needed if you render with OpenGL (glutin, glow)
-        # for the X11 fallback:
+        libGL
+        # X11
         libx11
+        libxrandr
+        libxinerama
         libxcursor
         libxi
-        libxrandr
-        cmake
+        libxext
+        # Wayland
+        wayland
+        libxkbcommon
       ];
     in
     {
       devShells.${system}.default = pkgs.mkShell {
-        nativeBuildInputs = [ pkgs.pkg-config ];
+        nativeBuildInputs = with pkgs; [
+          pkg-config
+          cmake
+          wayland-scanner
+        ];
         buildInputs = runtimeLibs;
         LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath runtimeLibs;
       };
