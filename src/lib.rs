@@ -1,12 +1,16 @@
 use crate::app::App;
 
 mod app;
-mod scene;
-mod ship;
-mod utils;
 mod math;
+mod scene;
+mod shader;
+mod ship;
+mod texture;
+mod water;
 
 pub fn run() {
-    let app = App::new().unwrap();
-    app.message_loop();
+    match App::new() {
+        Ok(app) => app.message_loop(),
+        Err(error) => eprintln!("app failed to start: \n{error}"),
+    }
 }

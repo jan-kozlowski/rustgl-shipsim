@@ -912,6 +912,7 @@ dependencies = [
  "bytemuck",
  "gl",
  "glfw",
+ "image",
 ]
 
 [[package]]

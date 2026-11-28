@@ -1,52 +1,6 @@
-use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Sub, SubAssign};
 
-pub struct Mat4 {
-    data: [f32; 16],
-}
-
-impl Mat4 {
-    pub const IDENTITY: Mat4 = Self {
-        data: [
-            1.0, 0.0, 0.0, 0.0, //
-            0.0, 1.0, 0.0, 0.0, //
-            0.0, 0.0, 1.0, 0.0, //
-            0.0, 0.0, 0.0, 1.0,
-        ],
-    };
-
-    pub fn new(data: [f32; 16]) -> Self {
-        Self { data }
-    }
-}
-
-#[inline(always)]
-pub const fn index(i: usize, j: usize) -> usize {
-    i + 4 * j
-}
-
-impl MulAssign for Mat4 {
-    fn mul_assign(&mut self, rhs: Self) {
-        for i in 0..4 {
-            for j in 0..4 {
-                let mut s = self.data[index(i, 0)] * rhs.data[index(0, j)];
-                for k in 1..4 {
-                    s += self.data[index(i, k)] * rhs.data[index(k, j)];
-                }
-                self.data[index(i, j)] = s;
-            }
-        }
-    }
-}
-
-impl Mul for Mat4 {
-    type Output = Self;
-
-    fn mul(mut self, rhs: Self) -> Self::Output {
-        self *= rhs;
-        self
-    }
-}
-
+#[repr(C)]
 pub struct V3 {
     x: f32,
     y: f32,

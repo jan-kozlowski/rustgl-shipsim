@@ -1,4 +1,7 @@
-use crate::ship::Ship;
+use anyhow::Ok;
+use gl::{COLOR_BUFFER_BIT, DEPTH_BUFFER_BIT, DEPTH_TEST};
+
+use crate::{ship::Ship, water::Water};
 
 pub trait Draw {
     fn draw(&mut self);
@@ -6,18 +9,29 @@ pub trait Draw {
 
 pub struct Scene {
     ship: Ship,
+    water: Water,
 }
 
 impl Scene {
-    pub fn new() -> Self {
+    pub fn new() -> anyhow::Result<Self> {
         let ship = Ship::new();
+        let water = Water::new()?;
 
-        Self { ship }
+        Ok(Self { ship, water })
     }
 }
 
 impl Draw for Scene {
     fn draw(&mut self) {
-        self.ship.draw();
+        unsafe {
+            gl::ClearColor(0.2, 0.2, 0.2, 1.);
+            gl::Clear(COLOR_BUFFER_BIT | DEPTH_BUFFER_BIT);
+            gl::Enable(DEPTH_TEST);
+
+            self.ship.draw();
+            self.water.draw();
+
+            gl::Flush();
+        }
     }
 }
