@@ -2,6 +2,7 @@ use crate::app::App;
 
 mod app;
 mod math;
+mod mesh;
 mod scene;
 mod shader;
 mod ship;
