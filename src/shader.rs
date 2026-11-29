@@ -1,7 +1,11 @@
 use std::ffi::CStr;
 
 use anyhow::anyhow;
-use gl::{COMPILE_STATUS, FRAGMENT_SHADER, INFO_LOG_LENGTH, LINK_STATUS, VERTEX_SHADER, types::*};
+use gl::{
+    COMPILE_STATUS, FRAGMENT_SHADER, INFO_LOG_LENGTH, LINK_STATUS, TRUE, VERTEX_SHADER, types::*,
+};
+
+use crate::math::M4;
 
 pub struct Shader {
     pub id: GLuint,
@@ -38,6 +42,23 @@ impl Shader {
     pub fn run(&self) {
         unsafe {
             gl::UseProgram(self.id);
+        }
+    }
+
+    pub fn set_i(&self, name: &CStr, i: GLint) {
+        unsafe {
+            gl::Uniform1i(gl::GetUniformLocation(self.id, name.as_ptr()), i);
+        }
+    }
+
+    pub fn set_m4(&self, name: &CStr, m4: M4) {
+        unsafe {
+            gl::UniformMatrix4fv(
+                gl::GetUniformLocation(self.id, name.as_ptr()),
+                1,
+                TRUE,
+                m4.as_ptr(),
+            );
         }
     }
 }

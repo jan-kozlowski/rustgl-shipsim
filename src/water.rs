@@ -1,8 +1,14 @@
 use std::ffi::CString;
 
-use gl::TEXTURE0;
+use gl::{FALSE, TEXTURE0, TRUE};
 
-use crate::{mesh::Mesh, scene::Draw, shader::Shader, texture::Texture};
+use crate::{
+    math::{M4, V3},
+    mesh::Mesh,
+    scene::Draw,
+    shader::Shader,
+    texture::Texture,
+};
 
 pub struct Water {
     shader: Shader,
@@ -18,18 +24,25 @@ impl Water {
 
         let mesh = Mesh::new();
 
-        unsafe {
-            let texture = Texture::new("./water.jpg")?;
-            shader.run();
-            let name = c"water_texture".as_ptr();
-            gl::Uniform1i(gl::GetUniformLocation(shader.id, name), 0);
+        let texture = Texture::new("./water.jpg")?;
+        shader.run();
+        shader.set_i(c"water_texture", 0);
 
-            Ok(Self {
-                shader,
-                mesh,
-                texture,
-            })
-        }
+        let model = M4::identity();
+        shader.set_m4(c"model", model);
+
+        let mut view = M4::identity();
+        view.translate(&V3::new(0., 0., -3.));
+        shader.set_m4(c"view", view);
+
+        let projection = M4::camera_projection(45.0_f32.to_radians(), 1920. / 1080., 0.1, 100.);
+        shader.set_m4(c"projection", projection);
+
+        Ok(Self {
+            shader,
+            mesh,
+            texture,
+        })
     }
 }
 

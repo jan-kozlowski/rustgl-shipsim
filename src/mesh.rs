@@ -5,9 +5,10 @@ use gl::{
     types::GLuint,
 };
 
-use crate::{math::V3, scene::Draw};
+use crate::{math::{Transform, V3}, scene::Draw};
 
 pub struct Mesh {
+    pub transform: Transform,
     vao: GLuint,
     vbo: GLuint,
     ebo: GLuint,
@@ -15,11 +16,13 @@ pub struct Mesh {
 
 impl Mesh {
     pub fn new() -> Self {
+        let transform = Transform::default();
+
         let vertices = [
-            (V3::new(0.5, 0.5, 0.), (1.0_f32, 1.0_f32)),
-            (V3::new(0.5, -0.5, 0.), (1., 0.)),
-            (V3::new(-0.5, -0.5, 0.), (0., 0.)),
-            (V3::new(-0.5, 0.5, 0.), (0., 1.)),
+            (V3::new(1., 0.0, 1.), (1.0_f32, 1.0_f32)),
+            (V3::new(1., -1., 0.), (1., 0.)),
+            (V3::new(-1., -1., 0.), (0., 0.)),
+            (V3::new(-1., 0.0, 1.), (0., 1.)),
         ];
         let indices = [0, 1, 3, 1, 2, 3];
         let mut vao = 0;
@@ -64,7 +67,7 @@ impl Mesh {
             gl::EnableVertexAttribArray(1);
         }
 
-        Self { vao, vbo, ebo }
+        Self { transform, vao, vbo, ebo }
     }
 }
 

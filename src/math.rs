@@ -1,10 +1,58 @@
 use std::ops::{Add, AddAssign, Sub, SubAssign};
 
+#[derive(Default)]
+pub struct Transform {
+    pub translation: V3,
+}
+
+pub struct M4 {
+    data: [[f32; 4]; 4],
+}
+
+impl M4 {
+    pub fn identity() -> Self {
+        Self {
+            data: [
+                [1., 0., 0., 0.],
+                [0., 1., 0., 0.],
+                [0., 0., 1., 0.],
+                [0., 0., 0., 1.],
+            ],
+        }
+    }
+
+    pub fn translate(&mut self, v: &V3) {
+        self.data[0][3] = v.x;
+        self.data[1][3] = v.y;
+        self.data[2][3] = v.z;
+    }
+
+    pub fn camera_projection(fov_radians: f32, aspect_ratio: f32, near: f32, far: f32) -> Self {
+        let tan_half_fov = (fov_radians / 2.).tan();
+        let mut data = [[0.; 4]; 4];
+        data[0][0] = 1. / (aspect_ratio * tan_half_fov);
+        data[1][1] = 1. / tan_half_fov;
+        data[2][2] = -(far + near) / (far - near);
+        data[2][3] = -(2. * far * near) / (far - near);
+        data[3][2] = -1.;
+        Self { data }
+    }
+
+    pub fn look_at_rotation(position: &V3, target: &V3) -> Self {
+        todo!()
+    }
+
+    pub fn as_ptr(&self) -> *const f32 {
+        self.data.as_ptr().cast()
+    }
+}
+
 #[repr(C)]
+#[derive(Default)]
 pub struct V3 {
-    x: f32,
-    y: f32,
-    z: f32,
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
 }
 
 impl V3 {
