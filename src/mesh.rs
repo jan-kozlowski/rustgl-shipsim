@@ -5,7 +5,10 @@ use gl::{
     types::GLuint,
 };
 
-use crate::{math::{Transform, V3}, scene::Draw};
+use crate::{
+    camera::{Camera, Draw},
+    math::{Transform, V3},
+};
 
 pub struct Mesh {
     pub transform: Transform,
@@ -67,12 +70,17 @@ impl Mesh {
             gl::EnableVertexAttribArray(1);
         }
 
-        Self { transform, vao, vbo, ebo }
+        Self {
+            transform,
+            vao,
+            vbo,
+            ebo,
+        }
     }
 }
 
 impl Draw for Mesh {
-    fn draw(&mut self) {
+    fn draw(&self, camera: &Camera) {
         unsafe {
             gl::BindVertexArray(self.vao);
             gl::DrawElements(TRIANGLES, 6, UNSIGNED_INT, std::ptr::null());

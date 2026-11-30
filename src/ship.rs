@@ -1,4 +1,4 @@
-use crate::scene::Draw;
+use crate::camera::{Camera, Draw};
 
 pub struct Ship {}
 
@@ -9,5 +9,5 @@ impl Ship {
 }
 
 impl Draw for Ship {
-    fn draw(&mut self) {}
+    fn draw(&self, camera: &Camera) {}
 }

@@ -1,5 +1,6 @@
 use crate::app::App;
 
+mod camera;
 mod app;
 mod math;
 mod mesh;

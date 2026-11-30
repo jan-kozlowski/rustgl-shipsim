@@ -4,11 +4,15 @@ use std::{cell::RefCell, rc::Rc};
 use anyhow::anyhow;
 use glfw::{Context, Glfw, PWindow};
 
-use crate::scene::{Draw, Scene};
+use crate::{
+    camera::{Camera, Draw},
+    scene::Scene,
+};
 
 struct State {
     redraw: bool,
     scene: Scene,
+    camera: Camera,
 }
 
 pub struct App {
@@ -30,17 +34,18 @@ impl App {
             .ok_or_else(|| anyhow!("Failed to create window"))?;
         window.make_current();
 
-        let (width, height) = window.get_framebuffer_size();
-
         gl::load_with(|procname| {
             window
                 .get_proc_address(procname)
                 .map_or(std::ptr::null(), |f| f as *const _)
         });
 
+        let (width, height) = window.get_framebuffer_size();
+        let camera = Camera::new(width, height);
         let state = Rc::new(RefCell::new(State {
             redraw: true,
             scene: Scene::new()?,
+            camera,
         }));
 
         let mut app = Self {
@@ -55,7 +60,9 @@ impl App {
                 unsafe {
                     gl::Viewport(0, 0, width, height);
                 }
-                state.borrow_mut().redraw = true;
+                let mut state = state.borrow_mut();
+                state.redraw = true;
+                state.camera.on_window_resize(width, height);
             });
 
         Ok(app)
@@ -73,7 +80,7 @@ impl App {
         let mut state = self.state.borrow_mut();
 
         if state.redraw {
-            state.scene.draw();
+            state.scene.draw(&state.camera);
             state.redraw = false;
             self.window.swap_buffers();
         }

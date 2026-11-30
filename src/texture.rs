@@ -1,7 +1,5 @@
 use gl::{
-    LINEAR, REPEAT, RGB, TEXTURE_2D, TEXTURE_MAG_FILTER, TEXTURE_MIN_FILTER, TEXTURE_WRAP_S,
-    TEXTURE_WRAP_T, UNSIGNED_BYTE,
-    types::{GLenum, GLuint},
+    LINEAR, REPEAT, RGBA, TEXTURE_2D, TEXTURE_MAG_FILTER, TEXTURE_MIN_FILTER, TEXTURE_WRAP_S, TEXTURE_WRAP_T, UNSIGNED_BYTE, types::{GLenum, GLuint},
 };
 use image::ImageReader;
 
@@ -11,7 +9,7 @@ pub struct Texture {
 
 impl Texture {
     pub fn new(path: &str) -> anyhow::Result<Self> {
-        let image = ImageReader::open(path)?.decode()?.flipv().into_rgb8();
+        let image = ImageReader::open(path)?.decode()?.flipv().into_rgba8();
         let (width, height) = image.dimensions();
         let data = image.as_raw().as_ptr().cast();
 
@@ -27,11 +25,11 @@ impl Texture {
             gl::TexImage2D(
                 TEXTURE_2D,
                 0,
-                RGB as i32,
+                RGBA as i32,
                 width as i32,
                 height as i32,
                 0,
-                RGB,
+                RGBA,
                 UNSIGNED_BYTE,
                 data,
             );

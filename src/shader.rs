@@ -51,7 +51,7 @@ impl Shader {
         }
     }
 
-    pub fn set_m4(&self, name: &CStr, m4: M4) {
+    pub fn set_m4(&self, name: &CStr, m4: &M4) {
         unsafe {
             gl::UniformMatrix4fv(
                 gl::GetUniformLocation(self.id, name.as_ptr()),

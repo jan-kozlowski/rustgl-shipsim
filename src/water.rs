@@ -1,11 +1,11 @@
 use std::ffi::CString;
 
-use gl::{FALSE, TEXTURE0, TRUE};
+use gl::TEXTURE0;
 
 use crate::{
-    math::{M4, V3},
+    camera::{Camera, Draw},
+    math::M4,
     mesh::Mesh,
-    scene::Draw,
     shader::Shader,
     texture::Texture,
 };
@@ -28,16 +28,6 @@ impl Water {
         shader.run();
         shader.set_i(c"water_texture", 0);
 
-        let model = M4::identity();
-        shader.set_m4(c"model", model);
-
-        let mut view = M4::identity();
-        view.translate(&V3::new(0., 0., -3.));
-        shader.set_m4(c"view", view);
-
-        let projection = M4::camera_projection(45.0_f32.to_radians(), 1920. / 1080., 0.1, 100.);
-        shader.set_m4(c"projection", projection);
-
         Ok(Self {
             shader,
             mesh,
@@ -47,9 +37,14 @@ impl Water {
 }
 
 impl Draw for Water {
-    fn draw(&mut self) {
+    fn draw(&self, camera: &Camera) {
         self.shader.run();
         self.texture.bind(TEXTURE0);
-        self.mesh.draw();
+
+        self.shader.set_m4(c"model", &M4::identity());
+        self.shader.set_m4(c"view", &camera.view);
+        self.shader.set_m4(c"projection", &camera.projection);
+
+        self.mesh.draw(camera);
     }
 }
