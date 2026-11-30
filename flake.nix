@@ -19,6 +19,9 @@
         # Wayland
         wayland
         libxkbcommon
+        # asset importer
+        assimp
+        zlib
       ];
     in
     {

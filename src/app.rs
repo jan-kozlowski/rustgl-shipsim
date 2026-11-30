@@ -56,7 +56,7 @@ impl App {
 
         let state = Rc::clone(&app.state);
         app.window
-            .set_framebuffer_size_callback(move |window, width, height| {
+            .set_framebuffer_size_callback(move |_window, width, height| {
                 unsafe {
                     gl::Viewport(0, 0, width, height);
                 }
@@ -72,7 +72,7 @@ impl App {
         while !self.window.should_close() {
             self.redraw();
 
-            self.glfw.wait_events();
+            self.glfw.poll_events();
         }
     }
 

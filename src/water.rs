@@ -1,18 +1,16 @@
-use std::ffi::CString;
-
-use gl::TEXTURE0;
-
 use crate::{
     camera::{Camera, Draw},
     math::M4,
-    mesh::Mesh,
+    model::Model,
     shader::Shader,
     texture::Texture,
 };
+use gl::TEXTURE0;
+use std::ffi::CString;
 
 pub struct Water {
     shader: Shader,
-    mesh: Mesh,
+    mesh: Model,
     texture: Texture,
 }
 
@@ -21,10 +19,9 @@ impl Water {
         let vertex_source = CString::new(include_str!("shaders/water.vert.glsl"))?;
         let fragment_source = CString::new(include_str!("shaders/water.frag.glsl"))?;
         let shader = Shader::new(vertex_source.as_c_str(), fragment_source.as_c_str())?;
+        let mesh = Model::plane();
 
-        let mesh = Mesh::new();
-
-        let texture = Texture::new("./water.jpg")?;
+        let texture = Texture::new("./assets/water.jpg")?;
         shader.run();
         shader.set_i(c"water_texture", 0);
 

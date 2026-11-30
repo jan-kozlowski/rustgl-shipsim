@@ -2,7 +2,8 @@ use std::ops::{Add, AddAssign, Mul, Sub, SubAssign};
 
 #[derive(Default)]
 pub struct Transform {
-    pub translation: V3,
+    pub position: V3,
+    pub rotation: V3,
 }
 
 pub struct M4 {
@@ -21,13 +22,7 @@ impl M4 {
         }
     }
 
-    pub fn translate(&mut self, v: &V3) {
-        self.data[0][3] = v.x;
-        self.data[1][3] = v.y;
-        self.data[2][3] = v.z;
-    }
-
-    pub fn camera_projection(fov_radians: f32, aspect_ratio: f32, near: f32, far: f32) -> Self {
+    pub fn projection(fov_radians: f32, aspect_ratio: f32, near: f32, far: f32) -> Self {
         let tan_half_fov = (fov_radians / 2.).tan();
         let mut data = [[0.; 4]; 4];
         data[0][0] = 1. / (aspect_ratio * tan_half_fov);
@@ -36,10 +31,6 @@ impl M4 {
         data[2][3] = -(2. * far * near) / (far - near);
         data[3][2] = -1.;
         Self { data }
-    }
-
-    pub fn as_ptr(&self) -> *const f32 {
-        self.data.as_ptr().cast()
     }
 
     pub fn view(position: &V3, target: &V3) -> Self {
@@ -63,6 +54,10 @@ impl M4 {
             m
         };
         lhs * rhs
+    }
+
+    pub fn as_ptr(&self) -> *const f32 {
+        self.data.as_ptr().cast()
     }
 }
 

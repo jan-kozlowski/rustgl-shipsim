@@ -1,9 +1,9 @@
 use crate::app::App;
 
-mod camera;
 mod app;
+mod camera;
 mod math;
-mod mesh;
+mod model;
 mod scene;
 mod shader;
 mod ship;
