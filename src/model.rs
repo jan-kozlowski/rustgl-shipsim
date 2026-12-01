@@ -1,5 +1,5 @@
 use crate::camera::{Camera, Draw};
-use crate::math::{Transform, V3};
+use crate::math::V3;
 use anyhow::anyhow;
 use asset_importer::{Importer, postprocess::PostProcessSteps};
 use gl::{
@@ -26,7 +26,6 @@ impl Vertex {
 }
 
 pub struct Model {
-    pub transform: Transform,
     index_count: usize,
     vao: GLuint,
     vbo: GLuint,
@@ -143,9 +142,7 @@ impl Model {
             );
         }
 
-        let transform = Transform::default();
         Self {
-            transform,
             index_count: indices.len(),
             vao,
             vbo,

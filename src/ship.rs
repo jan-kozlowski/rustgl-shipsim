@@ -6,6 +6,7 @@ use crate::{
     physics_body::{GRAVITY, PhysicsBody},
     shader::Shader,
     texture::Texture,
+    water::buoyancy_force,
 };
 use gl::{DEPTH_TEST, TEXTURE0};
 use std::{f32, ffi::CString};
@@ -71,14 +72,13 @@ impl Draw for Ship {
         self.shader.run();
         self.texture.bind(TEXTURE0);
 
-        self.shader
-            .set_m4(c"model", &M4::model(&self.model.transform));
+        let model = M4::model(&self.physics_body.transform);
+        self.shader.set_m4(c"model", &model);
         self.shader.set_m4(c"view", &camera.view);
         self.shader.set_m4(c"projection", &camera.projection);
 
         self.model.draw(camera);
 
-        let model = M4::model(&self.model.transform);
         unsafe {
             gl::Disable(DEPTH_TEST);
             for point in &self.buoyancy_force_points {
@@ -98,28 +98,10 @@ impl Draw for Ship {
 
 impl Tick for Ship {
     fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
-        self.model.transform = self.physics_body.solve_physics(uptime_seconds.sin());
+        for point in &self.buoyancy_force_points {
+            let force = buoyancy_force(point, uptime_seconds);
+            self.physics_body.add_force_at_point(point, force);
+        }
+        self.physics_body.solve_physics(uptime_seconds.sin());
     }
-}
-
-fn wave(position: &V2, direction: V2, steepness: f32, wave_length: f32, time: f32) -> V3 {
-    let k = 2. * f32::consts::PI / wave_length;
-    let c = (GRAVITY / k).sqrt();
-    let d = direction.normalize();
-    let f = k * (d.dot(position) - c * time);
-    let a = steepness / k;
-
-    V3::new(d.x * a * f.cos(), a * f.sin(), d.y * a * f.cos())
-}
-
-fn wave_offset(position: &V2, time: f32) -> V3 {
-    wave(position, V2::new(1., -1.), 0.1, 5., time)
-        + wave(position, V2::new(1., 0.5), 0.5, 10., time)
-}
-
-fn buoyancy_force(water_immersion: f32) -> f32 {
-    // TODO
-    let density = 1.;
-    let v = water_immersion.max(0.);
-    density * GRAVITY * v
 }
