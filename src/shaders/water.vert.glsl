@@ -1,11 +1,13 @@
 #version 460
 
+#define PI 3.1415926535897932384626433832795
+#define GRAVITY 9.81
+
 layout(location = 0) in vec3 in_position;
 layout(location = 1) in vec3 in_normal;
 layout(location = 2) in vec2 in_tex_coord;
 
 out vec3 frag_position;
-out vec3 vertex_normal;
 out vec2 tex_coord;
 
 uniform mat4 model;
@@ -13,19 +15,23 @@ uniform mat4 view;
 uniform mat4 projection;
 uniform float time;
 
-float wave_height(vec2 p, float t) {
-    return 0.30 * sin(0.50 * p.x + 1.2 * t)
-        + 0.20 * sin(0.80 * p.y + 0.9 * t)
-        + 0.10 * sin(1.30 * (p.x + p.y) + 1.7 * t);
+vec3 wave(vec2 p, vec2 direction, float steepness, float wave_length) {
+    float k = 2. * PI / wave_length;
+    float c = sqrt(GRAVITY / k);
+    vec2 d = normalize(direction);
+    float f = k * (dot(d, p) - c * time);
+    float a = steepness / k;
+
+    return vec3(d.x * a * cos(f), a * sin(f), d.y * a * cos(f));
 }
 
 void main() {
-    vec4 position = vec4(in_position, 1.);
-    position.y += wave_height(position.xz, time);
-    position = model * position;
+    vec4 position = model * vec4(in_position, 1.);
+    vec2 base_position = position.xz;
+    position.xyz += wave(base_position, vec2(1., -1.), 0.1, 5.);
+    position.xyz += wave(base_position, vec2(1., 0.5), 0.5, 10.);
     gl_Position = projection * view * position;
 
-    frag_position = vec3(position);
-    vertex_normal = in_normal;
+    frag_position = position.xyz;
     tex_coord = in_tex_coord;
 }

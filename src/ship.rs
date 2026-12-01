@@ -1,13 +1,13 @@
 use crate::{
     app::Tick,
     camera::{Camera, Draw},
-    math::{M4, V3},
+    math::{M4, V2, V3},
     model::Model,
     shader::Shader,
     texture::Texture,
 };
 use gl::{DEPTH_TEST, TEXTURE0};
-use std::ffi::CString;
+use std::{f32, ffi::CString};
 
 pub struct Ship {
     model: Model,
@@ -16,6 +16,7 @@ pub struct Ship {
     buoyancy_force_points: Vec<V3>,
     debug_sphere: Model,
     debug_shader: Shader,
+    debug_points: Vec<V3>,
 }
 
 impl Ship {
@@ -58,6 +59,7 @@ impl Ship {
             buoyancy_force_points,
             debug_sphere,
             debug_shader,
+            debug_points: vec![],
         })
     }
 }
@@ -77,7 +79,7 @@ impl Draw for Ship {
         let model = M4::model(&self.model.transform);
         unsafe {
             gl::Disable(DEPTH_TEST);
-            for point in &self.buoyancy_force_points {
+            for point in &self.debug_points {
                 self.debug_shader.run();
 
                 let world_position = point.local_to_world(&model);
@@ -94,27 +96,37 @@ impl Draw for Ship {
 
 impl Tick for Ship {
     fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
-        for position in &mut self.buoyancy_force_points {
-            let water_immersion = position.y - wave_height(position.x, position.z, uptime_seconds);
-            let delta_height = delta_time_seconds * buoyancy_force(water_immersion);
-            position.y = wave_height(position.x, position.z, uptime_seconds);
-        }
+        self.debug_points = self
+            .buoyancy_force_points
+            .iter()
+            .map(|point| {
+                let offset = wave_offset(&point.xz(), uptime_seconds);
+                V3::new(point.x + offset.x, offset.y, point.z + offset.z)
+            })
+            .collect();
     }
 }
 
-fn wave_height(x: f32, z: f32, t: f32) -> f32 {
-    0.30 * (0.50 * x + 1.2 * t).sin()
-        + 0.20 * (0.80 * z + 0.9 * t).sin()
-        + 0.10 * (1.30 * (x + z) + 1.7 * t).sin()
+const GRAVITY: f32 = 9.81;
+
+fn wave(position: &V2, direction: V2, steepness: f32, wave_length: f32, time: f32) -> V3 {
+    let k = 2. * f32::consts::PI / wave_length;
+    let c = (GRAVITY / k).sqrt();
+    let d = direction.normalize();
+    let f = k * (d.dot(position) - c * time);
+    let a = steepness / k;
+
+    V3::new(d.x * a * f.cos(), a * f.sin(), d.y * a * f.cos())
+}
+
+fn wave_offset(position: &V2, time: f32) -> V3 {
+    wave(position, V2::new(1., -1.), 0.1, 5., time)
+        + wave(position, V2::new(1., 0.5), 0.5, 10., time)
 }
 
 fn buoyancy_force(water_immersion: f32) -> f32 {
     // TODO
     let density = 1.;
     let v = water_immersion.max(0.);
-    density * gravity() * v
-}
-
-fn gravity() -> f32 {
-    9.81
+    density * GRAVITY * v
 }

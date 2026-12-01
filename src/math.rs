@@ -23,8 +23,8 @@ impl M4 {
 
     pub fn model(transform: &Transform) -> M4 {
         M4::position(&transform.position)
-            * M4::rotation_x(transform.rotation.y)
-            * M4::rotation_y(transform.rotation.z)
+            * M4::rotation_x(transform.rotation.x)
+            * M4::rotation_y(transform.rotation.y)
             * M4::rotation_z(transform.rotation.z)
     }
 
@@ -124,6 +124,36 @@ impl Mul for M4 {
 
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug)]
+pub struct V2 {
+    pub x: f32,
+    pub y: f32,
+}
+
+impl V2 {
+    pub fn new(x: f32, y: f32) -> Self {
+        Self { x, y }
+    }
+
+    pub fn dot(&self, rhs: &Self) -> f32 {
+        self.x * rhs.x + self.y * rhs.y
+    }
+
+    pub fn length(&self) -> f32 {
+        self.dot(self).sqrt()
+    }
+
+    pub fn normalize(mut self) -> Self {
+        let length = self.length();
+        if length > 0. {
+            self.x /= length;
+            self.y /= length;
+        }
+        self
+    }
+}
+
+#[repr(C)]
+#[derive(Default, Clone, Copy, Debug)]
 pub struct V3 {
     pub x: f32,
     pub y: f32,
@@ -133,6 +163,10 @@ pub struct V3 {
 impl V3 {
     pub fn new(x: f32, y: f32, z: f32) -> Self {
         Self { x, y, z }
+    }
+
+    pub fn xz(&self) -> V2 {
+        V2::new(self.x, self.z)
     }
 
     pub fn dot(&self, rhs: &Self) -> f32 {

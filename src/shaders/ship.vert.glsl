@@ -5,7 +5,7 @@ layout(location = 1) in vec3 in_normal;
 layout(location = 2) in vec2 in_tex_coord;
 
 out vec3 frag_position;
-out vec3 vertex_normal;
+out vec3 normal;
 out vec2 tex_coord;
 
 uniform mat4 model;
@@ -18,6 +18,6 @@ void main() {
     gl_Position = projection * view * position;
 
     frag_position = vec3(position);
-    vertex_normal = in_normal;
+    normal = in_normal;
     tex_coord = in_tex_coord;
 }
