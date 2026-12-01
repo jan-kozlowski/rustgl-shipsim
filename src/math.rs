@@ -79,7 +79,7 @@ impl Mul for M4 {
 }
 
 #[repr(C)]
-#[derive(Default, Clone, Copy)]
+#[derive(Default, Clone, Copy, Debug)]
 pub struct V3 {
     pub x: f32,
     pub y: f32,

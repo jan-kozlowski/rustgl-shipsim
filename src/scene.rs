@@ -2,6 +2,7 @@ use anyhow::Ok;
 use gl::{COLOR_BUFFER_BIT, DEPTH_BUFFER_BIT, DEPTH_TEST};
 
 use crate::{
+    app::Tick,
     camera::{Camera, Draw},
     ship::Ship,
     water::Water,
@@ -36,5 +37,12 @@ impl Draw for Scene {
 
             gl::Flush();
         }
+    }
+}
+
+impl Tick for Scene {
+    fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
+        self.ship.update(delta_time_seconds, uptime_seconds);
+        self.water.update(delta_time_seconds, uptime_seconds);
     }
 }

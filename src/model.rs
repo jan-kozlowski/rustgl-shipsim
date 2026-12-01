@@ -47,9 +47,7 @@ impl Model {
             .ok_or_else(|| anyhow!("Missing mesh"))?;
 
         let vertices = mesh.vertices();
-        let normals = mesh
-            .normals()
-            .ok_or_else(|| anyhow!("Missing normals"))?;
+        let normals = mesh.normals().ok_or_else(|| anyhow!("Missing normals"))?;
         let texture_coordinates = mesh.texture_coords(0);
 
         let vertices = vertices

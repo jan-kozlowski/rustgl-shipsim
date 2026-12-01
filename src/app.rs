@@ -1,5 +1,5 @@
 extern crate gl;
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Rc, time::Instant};
 
 use anyhow::anyhow;
 use glfw::{Context, Glfw, PWindow};
@@ -9,8 +9,11 @@ use crate::{
     scene::Scene,
 };
 
+pub trait Tick {
+    fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32);
+}
+
 struct State {
-    redraw: bool,
     scene: Scene,
     camera: Camera,
 }
@@ -43,7 +46,6 @@ impl App {
         let (width, height) = window.get_framebuffer_size();
         let camera = Camera::new(width, height);
         let state = Rc::new(RefCell::new(State {
-            redraw: true,
             scene: Scene::new()?,
             camera,
         }));
@@ -61,7 +63,6 @@ impl App {
                     gl::Viewport(0, 0, width, height);
                 }
                 let mut state = state.borrow_mut();
-                state.redraw = true;
                 state.camera.on_window_resize(width, height);
             });
 
@@ -69,7 +70,17 @@ impl App {
     }
 
     pub fn message_loop(mut self) {
+        let start_time = Instant::now();
+        let mut last = start_time;
         while !self.window.should_close() {
+            let now = Instant::now();
+            let uptime_seconds = start_time.elapsed().as_secs_f32();
+            let delta_time_seconds = (now - last).as_secs_f32();
+            last = now;
+            self.state
+                .borrow_mut()
+                .scene
+                .update(delta_time_seconds, uptime_seconds);
             self.redraw();
 
             self.glfw.poll_events();
@@ -77,12 +88,8 @@ impl App {
     }
 
     fn redraw(&mut self) {
-        let mut state = self.state.borrow_mut();
-
-        if state.redraw {
-            state.scene.draw(&state.camera);
-            state.redraw = false;
-            self.window.swap_buffers();
-        }
+        let state = self.state.borrow();
+        state.scene.draw(&state.camera);
+        self.window.swap_buffers();
     }
 }
