@@ -23,7 +23,7 @@ float wave_height(vec2 p, float t) {
 
 void main() {
     vec4 position = vec4(in_position, 1.);
-    position.y += wave_height(position.xy, time);
+    position.y += wave_height(position.xz, time);
     gl_Position = projection * view * model * position;
     tex_coord = in_tex_coord;
 }

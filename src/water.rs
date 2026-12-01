@@ -17,7 +17,7 @@ impl Water {
         let vertex_source = CString::new(include_str!("shaders/water.vert.glsl"))?;
         let fragment_source = CString::new(include_str!("shaders/water.frag.glsl"))?;
         let shader = Shader::new(vertex_source.as_c_str(), fragment_source.as_c_str())?;
-        let mesh = Model::from_path("./assets/plane_2.fbx")?;
+        let mesh = Model::from_path("./assets/plane.fbx")?;
 
         Ok(Self { shader, mesh })
     }
