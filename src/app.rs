@@ -1,13 +1,8 @@
 extern crate gl;
-use std::{cell::RefCell, rc::Rc, time::Instant};
-
+use crate::{asset_store::AssetStore, camera::Camera, renderer::Renderer, scene::Scene};
 use anyhow::anyhow;
 use glfw::{Context, Glfw, PWindow};
-
-use crate::{
-    camera::{Camera, Draw},
-    scene::Scene,
-};
+use std::{cell::RefCell, rc::Rc, time::Instant};
 
 pub trait Tick {
     fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32);
@@ -22,6 +17,8 @@ pub struct App {
     glfw: Glfw,
     window: PWindow,
     state: Rc<RefCell<State>>,
+    renderer: Renderer,
+    asset_store: AssetStore,
 }
 
 impl App {
@@ -45,8 +42,10 @@ impl App {
 
         let (width, height) = window.get_framebuffer_size();
         let camera = Camera::new(width, height);
+        let renderer = Renderer::new()?;
+        let asset_store = AssetStore::new()?;
         let state = Rc::new(RefCell::new(State {
-            scene: Scene::new()?,
+            scene: Scene::new(&asset_store),
             camera,
         }));
 
@@ -54,6 +53,8 @@ impl App {
             glfw,
             window,
             state,
+            renderer,
+            asset_store,
         };
 
         let state = Rc::clone(&app.state);
@@ -77,19 +78,25 @@ impl App {
             let uptime_seconds = start_time.elapsed().as_secs_f32();
             let delta_time_seconds = (now - last).as_secs_f32();
             last = now;
-            self.state
-                .borrow_mut()
-                .scene
-                .update(delta_time_seconds, uptime_seconds);
-            self.redraw();
 
+            self.update(delta_time_seconds, uptime_seconds);
             self.glfw.poll_events();
         }
     }
 
     fn redraw(&mut self) {
         let state = self.state.borrow();
-        state.scene.draw(&state.camera);
+        self.renderer.render_scene(&state.scene, &state.camera);
         self.window.swap_buffers();
+    }
+}
+
+impl Tick for App {
+    fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
+        self.state
+            .borrow_mut()
+            .scene
+            .update(delta_time_seconds, uptime_seconds);
+        self.redraw();
     }
 }

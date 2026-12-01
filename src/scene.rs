@@ -1,9 +1,7 @@
-use anyhow::Ok;
-use gl::{COLOR_BUFFER_BIT, DEPTH_BUFFER_BIT, DEPTH_TEST};
-
 use crate::{
     app::Tick,
-    camera::{Camera, Draw},
+    asset_store::AssetStore,
+    renderer::{Render, Renderer},
     ship::Ship,
     water::Water,
 };
@@ -14,29 +12,18 @@ pub struct Scene {
 }
 
 impl Scene {
-    pub fn new() -> anyhow::Result<Self> {
-        unsafe {
-            gl::Enable(DEPTH_TEST);
-        }
+    pub fn new(asset_store: &AssetStore) -> Self {
+        let ship = Ship::new(asset_store);
+        let water = Water::new(asset_store);
 
-        let ship = Ship::new()?;
-        let water = Water::new()?;
-
-        Ok(Self { ship, water })
+        Self { ship, water }
     }
 }
 
-impl Draw for Scene {
-    fn draw(&self, camera: &Camera) {
-        unsafe {
-            gl::ClearColor(0.2, 0.2, 0.2, 1.);
-            gl::Clear(COLOR_BUFFER_BIT | DEPTH_BUFFER_BIT);
-
-            self.water.draw(camera);
-            self.ship.draw(camera);
-
-            gl::Flush();
-        }
+impl Render for Scene {
+    fn render(&self, renderer: &mut Renderer) {
+        self.water.render(renderer);
+        self.ship.render(renderer);
     }
 }
 

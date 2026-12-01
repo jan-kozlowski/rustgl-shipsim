@@ -1,10 +1,13 @@
 use crate::app::App;
 
-mod physics_body;
 mod app;
+mod asset_store;
 mod camera;
+mod material;
 mod math;
 mod model;
+mod physics_body;
+mod renderer;
 mod scene;
 mod shader;
 mod ship;

@@ -1,38 +1,24 @@
 use crate::{
     app::Tick,
-    camera::{Camera, Draw},
-    math::{M4, V2, V3, Vector},
+    asset_store::AssetStore,
+    material::Material,
+    math::{M4, V3},
     model::Model,
-    physics_body::{GRAVITY, PhysicsBody},
-    shader::Shader,
-    texture::Texture,
+    physics_body::PhysicsBody,
+    renderer::{Render, RenderRequest, Renderer},
     water::buoyancy_force,
 };
-use gl::{DEPTH_TEST, TEXTURE0};
-use std::{f32, ffi::CString};
+use std::{f32, rc::Rc};
 
 pub struct Ship {
-    model: Model,
-    shader: Shader,
-    texture: Texture,
+    mesh: Rc<Model>,
+    material: Rc<Material>,
     buoyancy_force_points: Vec<V3>,
     physics_body: PhysicsBody,
-    debug_sphere: Model,
-    debug_shader: Shader,
 }
 
 impl Ship {
-    pub fn new() -> anyhow::Result<Self> {
-        let vertex_source = CString::new(include_str!("shaders/ship.vert.glsl"))?;
-        let fragment_source = CString::new(include_str!("shaders/ship.frag.glsl"))?;
-        let shader = Shader::new(vertex_source.as_c_str(), fragment_source.as_c_str())?;
-
-        let texture = Texture::new("./assets/color_atlas.png")?;
-        shader.run();
-        shader.set_i(c"color_texture", 0);
-
-        let model = Model::from_path("./assets/ship.fbx")?;
-
+    pub fn new(asset_store: &AssetStore) -> Self {
         let buoyancy_force_points = vec![
             V3::new(2.15473, 0., 1.13055),
             V3::new(2.15473, 0., -1.13055),
@@ -50,49 +36,30 @@ impl Ship {
         ];
         let physics_body = PhysicsBody::new(V3::default(), V3::new(0.05, 0.0, 0.15), 0.);
 
-        let vertex_source = CString::new(include_str!("shaders/debug.vert.glsl"))?;
-        let fragment_source = CString::new(include_str!("shaders/debug.frag.glsl"))?;
-        let debug_shader = Shader::new(vertex_source.as_c_str(), fragment_source.as_c_str())?;
-        let debug_sphere = Model::from_path("./assets/debug_sphere.fbx")?;
-
-        Ok(Self {
-            model,
-            shader,
-            texture,
+        Self {
+            mesh: Rc::clone(&asset_store.ship.mesh),
+            material: Rc::clone(&asset_store.ship.material),
             buoyancy_force_points,
             physics_body,
-            debug_sphere,
-            debug_shader,
-        })
+        }
     }
 }
 
-impl Draw for Ship {
-    fn draw(&self, camera: &Camera) {
-        self.shader.run();
-        self.texture.bind(TEXTURE0);
-
+impl Render for Ship {
+    fn render(&self, renderer: &mut Renderer) {
         let model = M4::model(&self.physics_body.transform);
-        self.shader.set_m4(c"model", &model);
-        self.shader.set_m4(c"view", &camera.view);
-        self.shader.set_m4(c"projection", &camera.projection);
 
-        self.model.draw(camera);
-
-        unsafe {
-            gl::Disable(DEPTH_TEST);
-            for point in &self.buoyancy_force_points {
-                self.debug_shader.run();
-
-                let world_position = point.local_to_world(&model);
-                self.debug_shader
-                    .set_m4(c"model", &M4::position(&world_position));
-                self.debug_shader.set_m4(c"view", &camera.view);
-                self.debug_shader.set_m4(c"projection", &camera.projection);
-                self.debug_sphere.draw(camera);
-            }
-            gl::Enable(DEPTH_TEST);
+        for position in &self.buoyancy_force_points {
+            let world_position = position.local_to_world(&model);
+            renderer.draw_debug_sphere(world_position);
         }
+
+        renderer.draw(RenderRequest {
+            vao: self.mesh.vao,
+            index_count: self.mesh.index_count,
+            model,
+            material: self.material.clone(),
+        });
     }
 }
 

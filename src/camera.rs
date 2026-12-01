@@ -1,10 +1,5 @@
 use crate::math::{M4, V3};
 
-// draw sometings in relation to specified camera
-pub trait Draw {
-    fn draw(&self, camera: &Camera);
-}
-
 pub struct Camera {
     pub fov_degrees: f32,
     pub near: f32,

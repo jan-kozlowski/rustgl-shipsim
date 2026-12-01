@@ -113,15 +113,12 @@ impl Mul for M4 {
     type Output = M4;
 
     fn mul(self, rhs: Self) -> Self::Output {
-        let mut data = [[0.; 4]; 4];
-        for row in 0..4 {
-            for col in 0..4 {
-                data[row][col] = self.data[row][0] * rhs.data[0][col]
-                    + self.data[row][1] * rhs.data[1][col]
-                    + self.data[row][2] * rhs.data[2][col]
-                    + self.data[row][3] * rhs.data[3][col];
-            }
-        }
+        let data = std::array::from_fn(|row| {
+            std::array::from_fn(|col| {
+                (0..4).map(|k| self.data[row][k] * rhs.data[k][col]).sum()
+            })
+        });
+
         Self::Output { data }
     }
 }

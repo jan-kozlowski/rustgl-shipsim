@@ -1,11 +1,7 @@
-use crate::camera::{Camera, Draw};
 use crate::math::V3;
 use anyhow::anyhow;
 use asset_importer::{Importer, postprocess::PostProcessSteps};
-use gl::{
-    ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER, FALSE, FLOAT, STATIC_DRAW, TRIANGLES, UNSIGNED_INT,
-    types::GLuint,
-};
+use gl::{ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER, FALSE, FLOAT, STATIC_DRAW, types::GLuint};
 use std::{mem::offset_of, os::raw::c_void};
 
 #[repr(C)]
@@ -26,8 +22,8 @@ impl Vertex {
 }
 
 pub struct Model {
-    index_count: usize,
-    vao: GLuint,
+    pub index_count: usize,
+    pub vao: GLuint,
     vbo: GLuint,
     ebo: GLuint,
 }
@@ -147,20 +143,6 @@ impl Model {
             vao,
             vbo,
             ebo,
-        }
-    }
-}
-
-impl Draw for Model {
-    fn draw(&self, camera: &Camera) {
-        unsafe {
-            gl::BindVertexArray(self.vao);
-            gl::DrawElements(
-                TRIANGLES,
-                self.index_count as i32,
-                UNSIGNED_INT,
-                std::ptr::null(),
-            );
         }
     }
 }

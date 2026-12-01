@@ -7,28 +7,35 @@ use gl::{
 
 use crate::math::M4;
 
-pub struct Shader {
-    pub id: GLuint,
+struct Shader {
+    id: GLuint,
 }
 
-impl Shader {
+pub struct ShaderProgram {
+    pub id: GLuint,
+    vertex_shader: Shader,
+    fragment_shader: Shader,
+}
+
+impl ShaderProgram {
     pub fn new(vertex_source: &CStr, fragment_source: &CStr) -> anyhow::Result<Self> {
         let vertex_shader = compile_shader(vertex_source, VERTEX_SHADER)?;
         let fragment_shader = compile_shader(fragment_source, FRAGMENT_SHADER)?;
 
         unsafe {
             let id = gl::CreateProgram();
-            gl::AttachShader(id, vertex_shader);
-            gl::AttachShader(id, fragment_shader);
+            gl::AttachShader(id, vertex_shader.id);
+            gl::AttachShader(id, fragment_shader.id);
             gl::LinkProgram(id);
-            let shader = Self { id };
+            let shader = Self {
+                id,
+                vertex_shader,
+                fragment_shader,
+            };
 
             let mut success = 0;
             gl::GetProgramiv(id, LINK_STATUS, &mut success);
             if success != 0 {
-                gl::DeleteShader(vertex_shader);
-                gl::DeleteShader(fragment_shader);
-
                 Ok(shader)
             } else {
                 Err(anyhow!(
@@ -42,12 +49,6 @@ impl Shader {
     pub fn run(&self) {
         unsafe {
             gl::UseProgram(self.id);
-        }
-    }
-
-    pub fn set_i(&self, name: &CStr, i: GLint) {
-        unsafe {
-            gl::Uniform1i(gl::GetUniformLocation(self.id, name.as_ptr()), i);
         }
     }
 
@@ -69,20 +70,22 @@ impl Shader {
     }
 }
 
-fn compile_shader(source: &CStr, shader_type: GLenum) -> anyhow::Result<GLuint> {
+fn compile_shader(source: &CStr, shader_type: GLenum) -> anyhow::Result<Shader> {
     unsafe {
-        let shader = gl::CreateShader(shader_type);
-        gl::ShaderSource(shader, 1, &source.as_ptr(), std::ptr::null());
-        gl::CompileShader(shader);
+        let shader = Shader {
+            id: gl::CreateShader(shader_type),
+        };
+        gl::ShaderSource(shader.id, 1, &source.as_ptr(), std::ptr::null());
+        gl::CompileShader(shader.id);
 
         let mut success = 0;
-        gl::GetShaderiv(shader, COMPILE_STATUS, &mut success);
+        gl::GetShaderiv(shader.id, COMPILE_STATUS, &mut success);
         if success != 0 {
             Ok(shader)
         } else {
             Err(anyhow!(
                 "failed to compile shader: {}",
-                get_info_log(shader, gl::GetShaderiv, gl::GetShaderInfoLog)
+                get_info_log(shader.id, gl::GetShaderiv, gl::GetShaderInfoLog)
             ))
         }
     }
@@ -101,5 +104,21 @@ fn get_info_log(
         get_log(id, len, &mut written, buf.as_mut_ptr().cast());
         buf.truncate(written.max(0) as usize);
         String::from_utf8_lossy(&buf).into_owned()
+    }
+}
+
+impl Drop for Shader {
+    fn drop(&mut self) {
+        unsafe {
+            gl::DeleteShader(self.id);
+        }
+    }
+}
+
+impl Drop for ShaderProgram {
+    fn drop(&mut self) {
+        unsafe {
+            gl::DeleteProgram(self.id);
+        }
     }
 }
