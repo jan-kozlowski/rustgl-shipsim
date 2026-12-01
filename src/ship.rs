@@ -1,8 +1,9 @@
 use crate::{
     app::Tick,
     camera::{Camera, Draw},
-    math::{M4, V2, V3},
+    math::{M4, V2, V3, Vector},
     model::Model,
+    physics_body::{GRAVITY, PhysicsBody},
     shader::Shader,
     texture::Texture,
 };
@@ -14,9 +15,9 @@ pub struct Ship {
     shader: Shader,
     texture: Texture,
     buoyancy_force_points: Vec<V3>,
+    physics_body: PhysicsBody,
     debug_sphere: Model,
     debug_shader: Shader,
-    debug_points: Vec<V3>,
 }
 
 impl Ship {
@@ -46,6 +47,7 @@ impl Ship {
             V3::new(5.59163, 2.02363, 0.961698),
             V3::new(5.59163, 2.02363, -0.961698),
         ];
+        let physics_body = PhysicsBody::new(V3::default(), V3::new(0.05, 0.0, 0.15), 0.);
 
         let vertex_source = CString::new(include_str!("shaders/debug.vert.glsl"))?;
         let fragment_source = CString::new(include_str!("shaders/debug.frag.glsl"))?;
@@ -57,9 +59,9 @@ impl Ship {
             shader,
             texture,
             buoyancy_force_points,
+            physics_body,
             debug_sphere,
             debug_shader,
-            debug_points: vec![],
         })
     }
 }
@@ -79,7 +81,7 @@ impl Draw for Ship {
         let model = M4::model(&self.model.transform);
         unsafe {
             gl::Disable(DEPTH_TEST);
-            for point in &self.debug_points {
+            for point in &self.buoyancy_force_points {
                 self.debug_shader.run();
 
                 let world_position = point.local_to_world(&model);
@@ -96,18 +98,9 @@ impl Draw for Ship {
 
 impl Tick for Ship {
     fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
-        self.debug_points = self
-            .buoyancy_force_points
-            .iter()
-            .map(|point| {
-                let offset = wave_offset(&point.xz(), uptime_seconds);
-                V3::new(point.x + offset.x, offset.y, point.z + offset.z)
-            })
-            .collect();
+        self.model.transform = self.physics_body.solve_physics(uptime_seconds.sin());
     }
 }
-
-const GRAVITY: f32 = 9.81;
 
 fn wave(position: &V2, direction: V2, steepness: f32, wave_length: f32, time: f32) -> V3 {
     let k = 2. * f32::consts::PI / wave_length;

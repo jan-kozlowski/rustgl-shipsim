@@ -15,6 +15,7 @@ uniform mat4 view;
 uniform mat4 projection;
 uniform float time;
 
+// https://catlikecoding.com/unity/tutorials/flow/waves/
 vec3 wave(vec2 p, vec2 direction, float steepness, float wave_length) {
     float k = 2. * PI / wave_length;
     float c = sqrt(GRAVITY / k);

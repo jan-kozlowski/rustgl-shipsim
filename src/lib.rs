@@ -1,5 +1,6 @@
 use crate::app::App;
 
+mod physics_body;
 mod app;
 mod camera;
 mod math;

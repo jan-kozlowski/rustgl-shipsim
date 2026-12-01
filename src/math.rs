@@ -1,4 +1,4 @@
-use std::ops::{Add, AddAssign, Mul, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
 #[derive(Default)]
 pub struct Transform {
@@ -10,15 +10,19 @@ pub struct M4 {
 }
 
 impl M4 {
-    pub fn identity() -> Self {
+    pub fn new(x: f32) -> Self {
         Self {
             data: [
-                [1., 0., 0., 0.],
-                [0., 1., 0., 0.],
-                [0., 0., 1., 0.],
-                [0., 0., 0., 1.],
+                [x, 0., 0., 0.],
+                [0., x, 0., 0.],
+                [0., 0., x, 0.],
+                [0., 0., 0., x],
             ],
         }
+    }
+
+    pub fn identity() -> Self {
+        Self::new(1.)
     }
 
     pub fn model(transform: &Transform) -> M4 {
@@ -122,6 +126,28 @@ impl Mul for M4 {
     }
 }
 
+pub trait Vector: Copy + Mul<f32, Output = Self> + Sub<Output = Self> {
+    fn dot(&self, rhs: &Self) -> f32;
+
+    fn length(&self) -> f32 {
+        self.dot(self).sqrt()
+    }
+
+    fn normalize(self) -> Self {
+        let length = self.length();
+        if length > 0. {
+            self * (1. / length)
+        } else {
+            self
+        }
+    }
+
+    fn direction(&self, rhs: &Self) -> Self {
+        let d = *self - *rhs;
+        d.normalize()
+    }
+}
+
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug)]
 pub struct V2 {
@@ -129,25 +155,62 @@ pub struct V2 {
     pub y: f32,
 }
 
+impl Vector for V2 {
+    fn dot(&self, rhs: &Self) -> f32 {
+        self.x * rhs.x + self.y * rhs.y
+    }
+}
+
 impl V2 {
     pub fn new(x: f32, y: f32) -> Self {
         Self { x, y }
     }
+}
 
-    pub fn dot(&self, rhs: &Self) -> f32 {
-        self.x * rhs.x + self.y * rhs.y
+impl MulAssign<f32> for V2 {
+    fn mul_assign(&mut self, rhs: f32) {
+        self.x *= rhs;
+        self.y *= rhs;
     }
+}
 
-    pub fn length(&self) -> f32 {
-        self.dot(self).sqrt()
+impl Mul<f32> for V2 {
+    type Output = Self;
+
+    fn mul(mut self, rhs: f32) -> Self::Output {
+        self *= rhs;
+        self
     }
+}
 
-    pub fn normalize(mut self) -> Self {
-        let length = self.length();
-        if length > 0. {
-            self.x /= length;
-            self.y /= length;
-        }
+impl AddAssign for V2 {
+    fn add_assign(&mut self, rhs: Self) {
+        self.x += rhs.x;
+        self.y += rhs.y;
+    }
+}
+
+impl Add for V2 {
+    type Output = Self;
+
+    fn add(mut self, rhs: Self) -> Self::Output {
+        self += rhs;
+        self
+    }
+}
+
+impl SubAssign for V2 {
+    fn sub_assign(&mut self, rhs: Self) {
+        self.x -= rhs.x;
+        self.y -= rhs.y;
+    }
+}
+
+impl Sub for V2 {
+    type Output = Self;
+
+    fn sub(mut self, rhs: Self) -> Self::Output {
+        self -= rhs;
         self
     }
 }
@@ -169,34 +232,12 @@ impl V3 {
         V2::new(self.x, self.z)
     }
 
-    pub fn dot(&self, rhs: &Self) -> f32 {
-        self.x * rhs.x + self.y * rhs.y + self.z * rhs.z
-    }
-
     pub fn cross(&self, rhs: &Self) -> Self {
         Self::new(
             self.y * rhs.z - self.z * rhs.y,
             self.z * rhs.x - self.x * rhs.z,
             self.x * rhs.y - self.y * rhs.x,
         )
-    }
-
-    pub fn length(&self) -> f32 {
-        self.dot(self).sqrt()
-    }
-
-    pub fn normalize(mut self) -> Self {
-        let length = self.length();
-        if length > 0. {
-            self.x /= length;
-            self.y /= length;
-            self.z /= length;
-        }
-        self
-    }
-
-    pub fn direction(&self, rhs: &Self) -> Self {
-        self.sub(*rhs).normalize()
     }
 
     pub fn right(&self) -> Self {
@@ -222,6 +263,29 @@ impl V3 {
                 + model.data[2][2] * self.z
                 + model.data[2][3],
         )
+    }
+}
+
+impl Vector for V3 {
+    fn dot(&self, rhs: &Self) -> f32 {
+        self.x * rhs.x + self.y * rhs.y + self.z * rhs.z
+    }
+}
+
+impl MulAssign<f32> for V3 {
+    fn mul_assign(&mut self, rhs: f32) {
+        self.x *= rhs;
+        self.y *= rhs;
+        self.z *= rhs;
+    }
+}
+
+impl Mul<f32> for V3 {
+    type Output = Self;
+
+    fn mul(mut self, rhs: f32) -> Self::Output {
+        self *= rhs;
+        self
     }
 }
 
