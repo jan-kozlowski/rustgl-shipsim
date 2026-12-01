@@ -5,7 +5,6 @@ pub struct Transform {
     pub position: V3,
     pub rotation: V3,
 }
-
 pub struct M4 {
     data: [[f32; 4]; 4],
 }
@@ -20,6 +19,13 @@ impl M4 {
                 [0., 0., 0., 1.],
             ],
         }
+    }
+
+    pub fn model(transform: &Transform) -> M4 {
+        M4::position(&transform.position)
+            * M4::rotation_x(transform.rotation.y)
+            * M4::rotation_y(transform.rotation.z)
+            * M4::rotation_z(transform.rotation.z)
     }
 
     pub fn projection(fov_radians: f32, aspect_ratio: f32, near: f32, far: f32) -> Self {
@@ -58,6 +64,44 @@ impl M4 {
 
     pub fn as_ptr(&self) -> *const f32 {
         self.data.as_ptr().cast()
+    }
+
+    pub fn rotation_x(angle: f32) -> Self {
+        let (s, c) = angle.sin_cos();
+        let mut m = Self::identity();
+        m.data[1][1] = c;
+        m.data[1][2] = -s;
+        m.data[2][1] = s;
+        m.data[2][2] = c;
+        m
+    }
+
+    pub fn rotation_y(angle: f32) -> Self {
+        let (s, c) = angle.sin_cos();
+        let mut m = Self::identity();
+        m.data[0][0] = c;
+        m.data[0][2] = s;
+        m.data[2][0] = -s;
+        m.data[2][2] = c;
+        m
+    }
+
+    pub fn rotation_z(angle: f32) -> Self {
+        let (s, c) = angle.sin_cos();
+        let mut m = Self::identity();
+        m.data[0][0] = c;
+        m.data[0][1] = -s;
+        m.data[1][0] = s;
+        m.data[1][1] = c;
+        m
+    }
+
+    pub fn position(v: &V3) -> Self {
+        let mut m = Self::identity();
+        m.data[0][3] = v.x;
+        m.data[1][3] = v.y;
+        m.data[2][3] = v.z;
+        m
     }
 }
 
@@ -127,6 +171,23 @@ impl V3 {
 
     pub fn up(&self) -> Self {
         self.cross(&self.right()).normalize()
+    }
+
+    pub fn local_to_world(&self, model: &M4) -> V3 {
+        V3::new(
+            model.data[0][0] * self.x
+                + model.data[0][1] * self.y
+                + model.data[0][2] * self.z
+                + model.data[0][3],
+            model.data[1][0] * self.x
+                + model.data[1][1] * self.y
+                + model.data[1][2] * self.z
+                + model.data[1][3],
+            model.data[2][0] * self.x
+                + model.data[2][1] * self.y
+                + model.data[2][2] * self.z
+                + model.data[2][3],
+        )
     }
 }
 

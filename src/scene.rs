@@ -32,8 +32,8 @@ impl Draw for Scene {
             gl::ClearColor(0.2, 0.2, 0.2, 1.);
             gl::Clear(COLOR_BUFFER_BIT | DEPTH_BUFFER_BIT);
 
-            self.ship.draw(camera);
             self.water.draw(camera);
+            self.ship.draw(camera);
 
             gl::Flush();
         }
