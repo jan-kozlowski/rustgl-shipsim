@@ -1,12 +1,5 @@
 use crate::{
-    app::Tick,
-    asset_store::AssetStore,
-    material::Material,
-    math::{M4, V3},
-    model::Model,
-    physics_body::PhysicsBody,
-    renderer::{Render, RenderRequest, Renderer},
-    water::buoyancy_force,
+    app::Tick, asset_store::AssetStore, material::Material, math::{M4, Transform, V3}, model::Model, physics_body::PhysicsBody, renderer::{Render, RenderRequest, Renderer}, water::buoyancy_force,
 };
 use std::{f32, rc::Rc};
 
@@ -14,11 +7,11 @@ pub struct Ship {
     mesh: Rc<Model>,
     material: Rc<Material>,
     buoyancy_force_points: Vec<V3>,
-    physics_body: PhysicsBody,
+    pub physics_body: PhysicsBody,
 }
 
 impl Ship {
-    pub fn new(asset_store: &AssetStore) -> Self {
+    pub fn large(transform: Transform, asset_store: &AssetStore) -> Self {
         let buoyancy_force_points = vec![
             V3::new(2.15473, 0., 1.13055),
             V3::new(2.15473, 0., -1.13055),
@@ -34,11 +27,39 @@ impl Ship {
             V3::new(5.59163, 2.02363, 0.961698),
             V3::new(5.59163, 2.02363, -0.961698),
         ];
-        let physics_body = PhysicsBody::new(V3::default(), V3::new(0.05, 0.0, 0.15), 0.);
+        let physics_body = PhysicsBody::new(transform, V3::default(), V3::default(), 0.);
+        let (mesh, material) = asset_store.load(crate::asset_store::AssetType::LargeShip);
 
         Self {
-            mesh: Rc::clone(&asset_store.ship.mesh),
-            material: Rc::clone(&asset_store.ship.material),
+            mesh,
+            material,
+            buoyancy_force_points,
+            physics_body,
+        }
+    }
+
+    pub fn small(transform: Transform, asset_store: &AssetStore) -> Self {
+        let buoyancy_force_points = vec![
+            V3::new(2.15473, 0., 1.13055),
+            V3::new(2.15473, 0., -1.13055),
+            V3::new(-3.49735, 0., 0.230779),
+            V3::new(-3.49735, 0., -0.230779),
+            // extra
+            V3::new(-0.245519, 0., 1.13055),
+            V3::new(0.245519, 0., -1.13055),
+            V3::new(-5.62309, 1.67688, 0.245493),
+            V3::new(-5.62309, 1.67688, -0.245493),
+            V3::new(2.9918, 1.64146, 1.87762),
+            V3::new(2.9918, 1.64146, -1.87762),
+            V3::new(5.59163, 2.02363, 0.961698),
+            V3::new(5.59163, 2.02363, -0.961698),
+        ];
+        let physics_body = PhysicsBody::new(transform, V3::default(), V3::default(), 0.);
+        let (mesh, material) = asset_store.load(crate::asset_store::AssetType::SmallShip);
+
+        Self {
+            mesh,
+            material,
             buoyancy_force_points,
             physics_body,
         }

@@ -14,11 +14,11 @@ struct State {
 }
 
 pub struct App {
-    glfw: Glfw,
-    window: PWindow,
     state: Rc<RefCell<State>>,
     renderer: Renderer,
     asset_store: AssetStore,
+    window: PWindow,
+    glfw: Glfw,
 }
 
 impl App {
@@ -42,7 +42,7 @@ impl App {
 
         let (width, height) = window.get_framebuffer_size();
         let camera = Camera::new(width, height);
-        let renderer = Renderer::new()?;
+        let renderer = Renderer::new();
         let asset_store = AssetStore::new()?;
         let state = Rc::new(RefCell::new(State {
             scene: Scene::new(&asset_store),
@@ -86,7 +86,7 @@ impl App {
 
     fn redraw(&mut self) {
         let state = self.state.borrow();
-        self.renderer.render_scene(&state.scene, &state.camera);
+        self.renderer.render_scene(&state.scene, &state.camera, &self.asset_store);
         self.window.swap_buffers();
     }
 }

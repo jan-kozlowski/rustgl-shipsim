@@ -7,6 +7,7 @@ use gl::{
 };
 
 use crate::{
+    asset_store::{self, AssetStore, AssetType},
     camera::Camera,
     material::Material,
     math::{M4, V3},
@@ -29,29 +30,17 @@ pub struct RenderRequest {
 pub struct Renderer {
     requests: Vec<RenderRequest>,
     debug_requests: Vec<V3>,
-    debug_material: Rc<Material>,
-    debug_sphere: Model,
 }
 
 impl Renderer {
-    pub fn new() -> anyhow::Result<Self> {
-        let vertex_source = CString::new(include_str!("shaders/debug.vert.glsl"))?;
-        let fragment_source = CString::new(include_str!("shaders/debug.frag.glsl"))?;
-        let debug_shader = Rc::new(ShaderProgram::new(
-            vertex_source.as_c_str(),
-            fragment_source.as_c_str(),
-        )?);
-        let debug_sphere = Model::from_path("./assets/debug_sphere.fbx")?;
-
-        Ok(Self {
+    pub fn new() -> Self {
+        Self {
             requests: Vec::new(),
             debug_requests: Vec::new(),
-            debug_material: Rc::new(Material::new(debug_shader, None)),
-            debug_sphere,
-        })
+        }
     }
 
-    pub fn render_scene(&mut self, scene: &Scene, camera: &Camera) {
+    pub fn render_scene(&mut self, scene: &Scene, camera: &Camera, asset_store: &AssetStore) {
         unsafe {
             gl::Enable(DEPTH_TEST);
             gl::ClearColor(0.2, 0.2, 0.2, 1.);
@@ -67,13 +56,14 @@ impl Renderer {
             gl::Disable(DEPTH_TEST);
         }
 
+        let (debug_sphere, debug_material) = asset_store.load(AssetType::DebugSphere);
         for position in &self.debug_requests {
             submit(
                 &RenderRequest {
-                    vao: self.debug_sphere.vao,
-                    index_count: self.debug_sphere.index_count,
+                    vao: debug_sphere.vao,
+                    index_count: debug_sphere.index_count,
                     model: M4::position(position),
-                    material: Rc::clone(&self.debug_material),
+                    material: Rc::clone(&debug_material),
                 },
                 camera,
             );

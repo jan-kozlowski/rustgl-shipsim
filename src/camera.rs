@@ -13,7 +13,7 @@ pub struct Camera {
 
 impl Camera {
     pub fn new(width: i32, height: i32) -> Self {
-        let position = V3::new(-10., 5., 10.);
+        let position = V3::new(-15., 10., 15.);
         let target = V3::default();
         let fov_degrees = 90.0_f32;
         let near = 0.1;

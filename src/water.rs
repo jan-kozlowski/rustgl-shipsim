@@ -1,6 +1,6 @@
 use crate::{
     app::Tick,
-    asset_store::AssetStore,
+    asset_store::{AssetStore, AssetType},
     material::Material,
     math::{M4, V2, V3, Vector},
     model::Model,
@@ -16,10 +16,8 @@ pub struct Water {
 
 impl Water {
     pub fn new(asset_store: &AssetStore) -> Self {
-        Self {
-            plane: Rc::clone(&asset_store.water.mesh),
-            material: Rc::clone(&asset_store.water.material),
-        }
+        let (plane, material) = asset_store.load(AssetType::Water);
+        Self { plane, material }
     }
 }
 

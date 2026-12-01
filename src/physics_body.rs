@@ -11,9 +11,9 @@ pub struct PhysicsBody {
 }
 
 impl PhysicsBody {
-    pub fn new(velocity: V3, angular_velocity: V3, mass: f32) -> Self {
+    pub fn new(transform: Transform, velocity: V3, angular_velocity: V3, mass: f32) -> Self {
         Self {
-            transform: Transform::default(),
+            transform,
             velocity,
             angular_velocity,
             mass,
@@ -23,8 +23,8 @@ impl PhysicsBody {
     pub fn solve_physics(&mut self, delta_time_seconds: f32) {
         let gravity_force = V3::new(0., -GRAVITY * self.mass, 0.);
 
-        self.transform.position = self.velocity * delta_time_seconds;
-        self.transform.rotation = self.angular_velocity * delta_time_seconds;
+        self.transform.position += self.velocity * delta_time_seconds;
+        self.transform.rotation += self.angular_velocity * delta_time_seconds;
     }
 
     pub fn add_force_at_point(&mut self, point: &V3, force: V3) {}
