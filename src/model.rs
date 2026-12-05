@@ -67,17 +67,6 @@ impl Model {
         Ok(Model::new(&vertices, &indices))
     }
 
-    pub fn plane() -> Self {
-        let vertices = [
-            Vertex::new(V3::new(10., 0.0, -10.), V3::new(0., 1., 0.), [1., 1.]),
-            Vertex::new(V3::new(10., 0., 10.), V3::new(0., 1., 0.), [1., 0.]),
-            Vertex::new(V3::new(-10., 0., 10.), V3::new(0., 1., 0.), [0., 0.]),
-            Vertex::new(V3::new(-10., 0., -10.), V3::new(0., 1., 0.), [0., 1.]),
-        ];
-        let indices = [0, 1, 3, 1, 2, 3];
-        Model::new(&vertices, &indices)
-    }
-
     fn new(vertices: &[Vertex], indices: &[u32]) -> Self {
         let mut vao = 0;
         let mut vbo = 0;

@@ -3,8 +3,9 @@ use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 #[derive(Default)]
 pub struct Transform {
     pub position: V3,
-    pub rotation: V3,
+    pub rotation: Quat,
 }
+
 pub struct M4 {
     data: [[f32; 4]; 4],
 }
@@ -25,11 +26,35 @@ impl M4 {
         Self::new(1.)
     }
 
-    pub fn model(transform: &Transform) -> M4 {
-        M4::position(&transform.position)
-            * M4::rotation_x(transform.rotation.x)
-            * M4::rotation_y(transform.rotation.y)
-            * M4::rotation_z(transform.rotation.z)
+    pub fn from_quat(quat: &Quat) -> Self {
+        let (x, y, z, w) = (quat.x, quat.y, quat.z, quat.w);
+        Self {
+            data: [
+                [
+                    1. - 2. * (y * y + z * z),
+                    2. * (x * y - w * z),
+                    2. * (x * z + w * y),
+                    0.,
+                ],
+                [
+                    2. * (x * y + w * z),
+                    1. - 2. * (x * x + z * z),
+                    2. * (y * z - w * x),
+                    0.,
+                ],
+                [
+                    2. * (x * z - w * y),
+                    2. * (y * z + w * x),
+                    1. - 2. * (x * x + y * y),
+                    0.,
+                ],
+                [0., 0., 0., 1.],
+            ],
+        }
+    }
+
+    pub fn model(transform: &Transform) -> Self {
+        Self::position(&transform.position) * Self::from_quat(&transform.rotation)
     }
 
     pub fn projection(fov_radians: f32, aspect_ratio: f32, near: f32, far: f32) -> Self {
@@ -114,9 +139,7 @@ impl Mul for M4 {
 
     fn mul(self, rhs: Self) -> Self::Output {
         let data = std::array::from_fn(|row| {
-            std::array::from_fn(|col| {
-                (0..4).map(|k| self.data[row][k] * rhs.data[k][col]).sum()
-            })
+            std::array::from_fn(|col| (0..4).map(|k| self.data[row][k] * rhs.data[k][col]).sum())
         });
 
         Self::Output { data }
@@ -316,6 +339,95 @@ impl Sub for V3 {
 
     fn sub(mut self, rhs: Self) -> Self::Output {
         self -= rhs;
+        self
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct Quat {
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub w: f32,
+}
+
+impl Default for Quat {
+    fn default() -> Self {
+        Self {
+            x: 0.,
+            y: 0.,
+            z: 0.,
+            w: 1.,
+        }
+    }
+}
+
+impl Quat {
+    pub fn new(rotation: V3) -> Self {
+        Self {
+            x: rotation.x,
+            y: rotation.y,
+            z: rotation.z,
+            w: 0.,
+        }
+    }
+
+    pub fn from_axis_angle(axis: V3, angle: f32) -> Self {
+        let (s, c) = (angle * 0.5).sin_cos();
+        Self {
+            x: axis.x * s,
+            y: axis.y * s,
+            z: axis.z * s,
+            w: c,
+        }
+    }
+
+    pub fn normalize(mut self) -> Self {
+        let length = (self.x * self.x + self.y * self.y + self.z * self.z + self.w * self.w).sqrt();
+        if length > 0. {
+            self.x /= length;
+            self.y /= length;
+            self.z /= length;
+            self.w /= length;
+        }
+        self
+    }
+}
+
+impl MulAssign for Quat {
+    fn mul_assign(&mut self, rhs: Self) {
+        let (x, y, z, w) = (self.x, self.y, self.z, self.w);
+        self.x = w * rhs.x + x * rhs.w + y * rhs.z - z * rhs.y;
+        self.y = w * rhs.y - x * rhs.z + y * rhs.w + z * rhs.x;
+        self.z = w * rhs.z + x * rhs.y - y * rhs.x + z * rhs.w;
+        self.w = w * rhs.w - x * rhs.x - y * rhs.y - z * rhs.z;
+    }
+}
+
+impl Mul for Quat {
+    type Output = Self;
+
+    fn mul(mut self, rhs: Self) -> Self::Output {
+        self *= rhs;
+        self
+    }
+}
+
+impl AddAssign for Quat {
+    fn add_assign(&mut self, rhs: Self) {
+        self.x += rhs.x;
+        self.y += rhs.y;
+        self.z += rhs.z;
+        self.w += rhs.w;
+    }
+}
+
+impl Add for Quat {
+    type Output = Self;
+
+    fn add(mut self, rhs: Self) -> Self::Output {
+        self += rhs;
         self
     }
 }

@@ -1,10 +1,5 @@
 use crate::{
-    app::Tick,
-    asset_store::AssetStore,
-    math::{Transform, V3},
-    renderer::{Render, Renderer},
-    ship::Ship,
-    water::Water,
+    app::Tick, asset_store::AssetStore, math::{Quat, Transform, V3}, renderer::{Render, Renderer}, ship::Ship, water::Water,
 };
 
 pub struct Scene {
@@ -14,10 +9,20 @@ pub struct Scene {
 
 impl Scene {
     pub fn new(asset_store: &AssetStore) -> Self {
-        let ship1 = Ship::large(Transform::default(), asset_store);
-        let mut transform = Transform::default();
-        transform.position += V3::new(5., 0., 5.);
-        let ship2 = Ship::small(transform, asset_store);
+        let ship1 = Ship::large(
+            Transform {
+                position: V3::new(0., 5., 0.),
+                rotation: Quat::default(),
+            },
+            asset_store,
+        );
+        let ship2 = Ship::small(
+            Transform {
+                position: V3::new(-10., 10., 5.),
+                rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 5_f32.to_radians()),
+            },
+            asset_store,
+        );
 
         let ships = vec![ship1, ship2];
         let water = Water::new(asset_store);

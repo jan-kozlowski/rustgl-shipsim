@@ -29,8 +29,9 @@ vec3 wave(vec2 p, vec2 direction, float steepness, float wave_length) {
 void main() {
     vec4 position = model * vec4(in_position, 1.);
     vec2 base_position = position.xz;
-    position.xyz += wave(base_position, vec2(1., -1.), 0.1, 5.);
-    position.xyz += wave(base_position, vec2(1., 0.5), 0.5, 10.);
+    position.xyz += wave(base_position, vec2(1., 1.), 0.1, 5.);
+    position.xyz += wave(base_position, vec2(1., -0.5), 0.4, 10.);
+    position.xyz += wave(base_position, vec2(-1., -1.), 0.3, 20.);
     gl_Position = projection * view * position;
 
     frag_position = position.xyz;

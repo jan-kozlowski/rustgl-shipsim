@@ -1,20 +1,15 @@
-use std::{ffi::CString, rc::Rc};
-
-use anyhow::Ok;
+use crate::{
+    asset_store::{AssetStore, AssetType},
+    camera::Camera,
+    material::Material,
+    math::{M4, V3},
+    scene::Scene,
+};
 use gl::{
     COLOR_BUFFER_BIT, DEPTH_BUFFER_BIT, DEPTH_TEST, TEXTURE0, TRIANGLES, UNSIGNED_INT,
     types::GLuint,
 };
-
-use crate::{
-    asset_store::{self, AssetStore, AssetType},
-    camera::Camera,
-    material::Material,
-    math::{M4, V3},
-    model::Model,
-    scene::Scene,
-    shader::ShaderProgram,
-};
+use std::rc::Rc;
 
 pub trait Render {
     fn render(&self, renderer: &mut Renderer);

@@ -86,7 +86,8 @@ impl App {
 
     fn redraw(&mut self) {
         let state = self.state.borrow();
-        self.renderer.render_scene(&state.scene, &state.camera, &self.asset_store);
+        self.renderer
+            .render_scene(&state.scene, &state.camera, &self.asset_store);
         self.window.swap_buffers();
     }
 }
