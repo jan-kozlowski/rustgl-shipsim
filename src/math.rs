@@ -95,36 +95,6 @@ impl M4 {
         self.data.as_ptr().cast()
     }
 
-    pub fn rotation_x(angle: f32) -> Self {
-        let (s, c) = angle.sin_cos();
-        let mut m = Self::identity();
-        m.data[1][1] = c;
-        m.data[1][2] = -s;
-        m.data[2][1] = s;
-        m.data[2][2] = c;
-        m
-    }
-
-    pub fn rotation_y(angle: f32) -> Self {
-        let (s, c) = angle.sin_cos();
-        let mut m = Self::identity();
-        m.data[0][0] = c;
-        m.data[0][2] = s;
-        m.data[2][0] = -s;
-        m.data[2][2] = c;
-        m
-    }
-
-    pub fn rotation_z(angle: f32) -> Self {
-        let (s, c) = angle.sin_cos();
-        let mut m = Self::identity();
-        m.data[0][0] = c;
-        m.data[0][1] = -s;
-        m.data[1][0] = s;
-        m.data[1][1] = c;
-        m
-    }
-
     pub fn position(v: &V3) -> Self {
         let mut m = Self::identity();
         m.data[0][3] = v.x;
@@ -392,6 +362,20 @@ impl Quat {
             self.w /= length;
         }
         self
+    }
+
+    pub fn conjugate(self) -> Self {
+        Self {
+            x: -self.x,
+            y: -self.y,
+            z: -self.z,
+            w: self.w,
+        }
+    }
+
+    pub fn rotate(self, v: V3) -> V3 {
+        let r = self * Quat::new(v) * self.conjugate();
+        V3::new(r.x, r.y, r.z)
     }
 }
 

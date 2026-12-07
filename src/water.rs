@@ -56,8 +56,9 @@ fn wave_offset(position: &V2, time: f32) -> V3 {
         + wave(position, V2::new(1., 0.5), 0.5, 10., time)
 }
 
-pub fn buoyancy_force(position: &V3, time: f32) -> V3 {
-    let depth = wave_offset(&position.xz(), time).y - position.y;
-    let v = depth.clamp(0., 1.);
+pub fn buoyancy_force(position: &V3, time: f32, sphere_radius: f32) -> V3 {
+    let depth = (wave_offset(&position.xz(), time).y - position.y + sphere_radius)
+        .clamp(0., 2. * sphere_radius);
+    let v = f32::consts::PI * depth.powf(2.) * (sphere_radius - depth / 3.);
     V3::new(0., WATER_DENSITY * GRAVITY * v, 0.)
 }

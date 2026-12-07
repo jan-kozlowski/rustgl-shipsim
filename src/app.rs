@@ -33,6 +33,7 @@ impl App {
             .create_window(300, 300, "openGL shipsim", glfw::WindowMode::Windowed)
             .ok_or_else(|| anyhow!("Failed to create window"))?;
         window.make_current();
+        glfw.set_swap_interval(glfw::SwapInterval::None);
 
         gl::load_with(|procname| {
             window

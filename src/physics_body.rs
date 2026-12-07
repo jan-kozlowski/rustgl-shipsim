@@ -42,16 +42,20 @@ impl PhysicsBody {
         self.force += gravity;
 
         let acceleration = self.force * (1. / self.mass);
+        let torque = self.transform.rotation.conjugate().rotate(self.torque);
         let angular_acceleration = V3::new(
-            self.torque.x / self.inertia.x,
-            self.torque.y / self.inertia.y,
-            self.torque.z / self.inertia.z,
+            torque.x / self.inertia.x,
+            torque.y / self.inertia.y,
+            torque.z / self.inertia.z,
         );
         self.linear_velocity += acceleration * delta_time_seconds;
         self.angular_velocity += angular_acceleration * delta_time_seconds;
 
         self.transform.position += self.linear_velocity * delta_time_seconds;
-        self.transform.rotation = (self.transform.rotation + Quat::new(self.angular_velocity * delta_time_seconds * 0.5) * self.transform.rotation).normalize();
+        let rotation = self.transform.rotation.rotate(self.angular_velocity);
+        self.transform.rotation = (self.transform.rotation
+            + Quat::new(rotation * (delta_time_seconds * 0.5)) * self.transform.rotation)
+            .normalize();
 
         let damping = 0.85f32;
         let frame_damping = damping.powf(delta_time_seconds);
@@ -66,5 +70,14 @@ impl PhysicsBody {
         let local_position = *point - self.transform.position;
         self.force += force;
         self.torque += local_position.cross(&force);
+    }
+
+    pub fn point_velocity(&self, point: &V3) -> V3 {
+        self.linear_velocity
+            + self
+                .transform
+                .rotation
+                .rotate(self.angular_velocity)
+                .cross(&(*point - self.transform.position))
     }
 }

@@ -1,5 +1,10 @@
 use crate::{
-    app::Tick, asset_store::AssetStore, math::{Quat, Transform, V3}, renderer::{Render, Renderer}, ship::Ship, water::Water,
+    app::Tick,
+    asset_store::AssetStore,
+    math::{Quat, Transform, V3},
+    renderer::{Render, Renderer},
+    ship::Ship,
+    water::Water,
 };
 
 pub struct Scene {
@@ -11,20 +16,34 @@ impl Scene {
     pub fn new(asset_store: &AssetStore) -> Self {
         let ship1 = Ship::large(
             Transform {
-                position: V3::new(0., 5., 0.),
+                position: V3::new(0., 0., 0.),
                 rotation: Quat::default(),
             },
             asset_store,
         );
         let ship2 = Ship::small(
             Transform {
-                position: V3::new(-10., 10., 5.),
-                rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 5_f32.to_radians()),
+                position: V3::new(-12., 0., -10.),
+                rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 50_f32.to_radians()),
+            },
+            asset_store,
+        );
+        let ship3 = Ship::large(
+            Transform {
+                position: V3::new(12., 0., -10.),
+                rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 90_f32.to_radians()),
+            },
+            asset_store,
+        );
+        let ship4 = Ship::small(
+            Transform {
+                position: V3::new(12., 0., 10.),
+                rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 90_f32.to_radians()),
             },
             asset_store,
         );
 
-        let ships = vec![ship1, ship2];
+        let ships = vec![ship1, ship2, ship3, ship4];
         let water = Water::new(asset_store);
 
         Self { ships, water }
