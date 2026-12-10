@@ -1,5 +1,12 @@
 use crate::{
-    app::Tick, asset_store::AssetStore, material::Material, math::{M4, Transform, V3}, model::Model, physics_body::{GRAVITY, PhysicsBody, WATER_DENSITY}, renderer::{Render, RenderRequest, Renderer}, water::{buoyancy_force, wave_offset},
+    app::Tick,
+    asset_store::AssetStore,
+    material::Material,
+    math::{M4, Transform, V3},
+    model::Model,
+    physics_body::{GRAVITY, PhysicsBody, WATER_DENSITY},
+    renderer::{Render, RenderRequest, Renderer},
+    water::{buoyancy_force, wave_offset},
 };
 use std::{f32, rc::Rc};
 

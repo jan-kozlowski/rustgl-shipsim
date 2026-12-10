@@ -35,7 +35,13 @@ impl Renderer {
         }
     }
 
-    pub fn render_scene(&mut self, scene: &Scene, camera: &Camera, asset_store: &AssetStore, uptime_seconds: f32) {
+    pub fn render_scene(
+        &mut self,
+        scene: &Scene,
+        camera: &Camera,
+        asset_store: &AssetStore,
+        uptime_seconds: f32,
+    ) {
         unsafe {
             gl::Enable(DEPTH_TEST);
             gl::ClearColor(0.2, 0.2, 0.2, 1.);
