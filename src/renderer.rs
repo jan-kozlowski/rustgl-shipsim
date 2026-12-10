@@ -12,7 +12,7 @@ use gl::{
 use std::rc::Rc;
 
 pub trait Render {
-    fn render(&self, renderer: &mut Renderer);
+    fn render(&self, renderer: &mut Renderer, uptime_seconds: f32);
 }
 
 pub struct RenderRequest {
@@ -24,7 +24,7 @@ pub struct RenderRequest {
 
 pub struct Renderer {
     requests: Vec<RenderRequest>,
-    debug_requests: Vec<V3>,
+    debug_requests: Vec<(V3, V3)>,
 }
 
 impl Renderer {
@@ -35,14 +35,14 @@ impl Renderer {
         }
     }
 
-    pub fn render_scene(&mut self, scene: &Scene, camera: &Camera, asset_store: &AssetStore) {
+    pub fn render_scene(&mut self, scene: &Scene, camera: &Camera, asset_store: &AssetStore, uptime_seconds: f32) {
         unsafe {
             gl::Enable(DEPTH_TEST);
             gl::ClearColor(0.2, 0.2, 0.2, 1.);
             gl::Clear(COLOR_BUFFER_BIT | DEPTH_BUFFER_BIT);
         }
 
-        scene.render(self);
+        scene.render(self, uptime_seconds);
         for request in &self.requests {
             submit(request, camera);
         }
@@ -52,7 +52,8 @@ impl Renderer {
         }
 
         let (debug_sphere, debug_material) = asset_store.load(AssetType::DebugSphere);
-        for position in &self.debug_requests {
+        for (position, color) in &self.debug_requests {
+            debug_material.shader.set_v3(c"debug_color", color);
             submit(
                 &RenderRequest {
                     vao: debug_sphere.vao,
@@ -76,8 +77,8 @@ impl Renderer {
         self.requests.push(render_request);
     }
 
-    pub fn draw_debug_sphere(&mut self, position: V3) {
-        self.debug_requests.push(position);
+    pub fn draw_debug_sphere(&mut self, position: V3, color: V3) {
+        self.debug_requests.push((position, color));
     }
 }
 

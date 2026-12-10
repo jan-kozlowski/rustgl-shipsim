@@ -5,7 +5,7 @@ use gl::{
     COMPILE_STATUS, FRAGMENT_SHADER, INFO_LOG_LENGTH, LINK_STATUS, TRUE, VERTEX_SHADER, types::*,
 };
 
-use crate::math::M4;
+use crate::math::{M4, V3};
 
 struct Shader {
     id: GLuint,
@@ -55,6 +55,16 @@ impl ShaderProgram {
     pub fn set_f(&self, name: &CStr, f: GLfloat) {
         unsafe {
             gl::Uniform1f(gl::GetUniformLocation(self.id, name.as_ptr()), f);
+        }
+    }
+
+    pub fn set_v3(&self, name: &CStr, v3: &V3) {
+        unsafe {
+            gl::Uniform3fv(
+                gl::GetUniformLocation(self.id, name.as_ptr()),
+                1,
+                v3.as_ptr(),
+            );
         }
     }
 

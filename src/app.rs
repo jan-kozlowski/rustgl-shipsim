@@ -11,6 +11,7 @@ pub trait Tick {
 struct State {
     scene: Scene,
     camera: Camera,
+    start_time: Instant,
 }
 
 pub struct App {
@@ -48,6 +49,7 @@ impl App {
         let state = Rc::new(RefCell::new(State {
             scene: Scene::new(&asset_store),
             camera,
+            start_time: Instant::now(),
         }));
 
         let mut app = Self {
@@ -72,11 +74,10 @@ impl App {
     }
 
     pub fn message_loop(mut self) {
-        let start_time = Instant::now();
-        let mut last = start_time;
+        let mut last = self.state.borrow().start_time;
         while !self.window.should_close() {
             let now = Instant::now();
-            let uptime_seconds = start_time.elapsed().as_secs_f32();
+            let uptime_seconds = self.state.borrow().start_time.elapsed().as_secs_f32();
             let delta_time_seconds = (now - last).as_secs_f32();
             last = now;
 
@@ -87,8 +88,13 @@ impl App {
 
     fn redraw(&mut self) {
         let state = self.state.borrow();
-        self.renderer
-            .render_scene(&state.scene, &state.camera, &self.asset_store);
+        let uptime_seconds = state.start_time.elapsed().as_secs_f32();
+        self.renderer.render_scene(
+            &state.scene,
+            &state.camera,
+            &self.asset_store,
+            uptime_seconds,
+        );
         self.window.swap_buffers();
     }
 }

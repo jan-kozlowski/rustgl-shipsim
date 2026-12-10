@@ -1,12 +1,5 @@
 use crate::{
-    app::Tick,
-    asset_store::AssetStore,
-    material::Material,
-    math::{M4, Transform, V3},
-    model::Model,
-    physics_body::{GRAVITY, PhysicsBody, WATER_DENSITY},
-    renderer::{Render, RenderRequest, Renderer},
-    water::buoyancy_force,
+    app::Tick, asset_store::AssetStore, material::Material, math::{M4, Transform, V3}, model::Model, physics_body::{GRAVITY, PhysicsBody, WATER_DENSITY}, renderer::{Render, RenderRequest, Renderer}, water::{buoyancy_force, wave_offset},
 };
 use std::{f32, rc::Rc};
 
@@ -38,7 +31,7 @@ impl Ship {
         let dimensions = V3::new(11.8, 3.5, 3.);
 
         let physics_body =
-            PhysicsBody::new(transform, V3::default(), V3::default(), dimensions, 4000.);
+            PhysicsBody::new(transform, V3::default(), V3::default(), dimensions, 2500.);
         let (mesh, material) = asset_store.load(crate::asset_store::AssetType::LargeShip);
 
         Self {
@@ -75,12 +68,18 @@ impl Ship {
 }
 
 impl Render for Ship {
-    fn render(&self, renderer: &mut Renderer) {
+    fn render(&self, renderer: &mut Renderer, uptime_seconds: f32) {
         let model = M4::model(&self.physics_body.transform);
 
         for position in &self.buoyancy_force_points {
             let world_position = position.local_to_world(&model);
-            renderer.draw_debug_sphere(world_position);
+            let offset = wave_offset(&position.xz(), uptime_seconds);
+            let color = if world_position.y <= offset.y {
+                V3::new(0., 1., 0.)
+            } else {
+                V3::new(1., 0., 0.)
+            };
+            renderer.draw_debug_sphere(world_position, color);
         }
 
         renderer.draw(RenderRequest {

@@ -51,9 +51,9 @@ impl Scene {
 }
 
 impl Render for Scene {
-    fn render(&self, renderer: &mut Renderer) {
-        self.water.render(renderer);
-        self.ships.iter().for_each(|ship| ship.render(renderer));
+    fn render(&self, renderer: &mut Renderer, uptime_seconds: f32) {
+        self.water.render(renderer, uptime_seconds);
+        self.ships.iter().for_each(|ship| ship.render(renderer, uptime_seconds));
     }
 }
 

@@ -218,6 +218,10 @@ impl V3 {
         Self { x, y, z }
     }
 
+    pub fn as_ptr(&self) -> *const f32 {
+        &self.x as *const f32
+    }
+
     pub fn xz(&self) -> V2 {
         V2::new(self.x, self.z)
     }

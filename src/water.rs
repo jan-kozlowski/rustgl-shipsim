@@ -22,7 +22,7 @@ impl Water {
 }
 
 impl Render for Water {
-    fn render(&self, renderer: &mut Renderer) {
+    fn render(&self, renderer: &mut Renderer, _: f32) {
         let model = M4::identity();
 
         renderer.draw(RenderRequest {
@@ -51,7 +51,7 @@ fn wave(position: &V2, direction: V2, steepness: f32, wave_length: f32, time: f3
     V3::new(d.x * a * f.cos(), a * f.sin(), d.y * a * f.cos())
 }
 
-fn wave_offset(position: &V2, time: f32) -> V3 {
+pub fn wave_offset(position: &V2, time: f32) -> V3 {
     wave(position, V2::new(1., -1.), 0.1, 5., time)
         + wave(position, V2::new(1., 0.5), 0.5, 10., time)
 }
