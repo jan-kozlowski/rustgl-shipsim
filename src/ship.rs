@@ -73,7 +73,7 @@ impl Render for Ship {
 
         for position in &self.buoyancy_force_points {
             let world_position = position.local_to_world(&model);
-            let offset = wave_offset(&position.xz(), uptime_seconds);
+            let offset = wave_offset(&world_position.xz(), uptime_seconds);
             let color = if world_position.y <= offset.y {
                 V3::new(0., 1., 0.)
             } else {

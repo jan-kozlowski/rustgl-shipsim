@@ -28,6 +28,15 @@ pub struct Model {
     ebo: GLuint,
 }
 
+impl Drop for Model {
+    fn drop(&mut self) {
+        unsafe {
+            gl::DeleteVertexArrays(1, &self.vao);
+            gl::DeleteBuffers(2, [self.vbo, self.ebo].as_ptr());
+        }
+    }
+}
+
 impl Model {
     pub fn from_path(path: &str) -> anyhow::Result<Self> {
         let imported_scene = Importer::new().import_file_with(path, |import_builder| {

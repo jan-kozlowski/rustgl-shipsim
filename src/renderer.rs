@@ -46,27 +46,29 @@ impl Renderer {
         for request in &self.requests {
             submit(request, camera);
         }
-
-        unsafe {
-            gl::Disable(DEPTH_TEST);
-        }
-
-        let (debug_sphere, debug_material) = asset_store.load(AssetType::DebugSphere);
-        for (position, color) in &self.debug_requests {
-            debug_material.shader.set_v3(c"debug_color", color);
-            submit(
-                &RenderRequest {
-                    vao: debug_sphere.vao,
-                    index_count: debug_sphere.index_count,
-                    model: M4::position(position),
-                    material: Rc::clone(&debug_material),
-                },
-                camera,
-            );
-        }
-
         self.requests.clear();
-        self.debug_requests.clear();
+
+        #[cfg(debug_assertions)]
+        {
+            unsafe {
+                gl::Disable(DEPTH_TEST);
+            }
+            let (debug_sphere, debug_material) = asset_store.load(AssetType::DebugSphere);
+            for (position, color) in &self.debug_requests {
+                debug_material.shader.run();
+                debug_material.shader.set_v3(c"debug_color", color);
+                submit(
+                    &RenderRequest {
+                        vao: debug_sphere.vao,
+                        index_count: debug_sphere.index_count,
+                        model: M4::position(position),
+                        material: Rc::clone(&debug_material),
+                    },
+                    camera,
+                );
+            }
+            self.debug_requests.clear();
+        }
 
         unsafe {
             gl::Flush();

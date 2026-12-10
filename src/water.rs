@@ -35,7 +35,7 @@ impl Render for Water {
 }
 
 impl Tick for Water {
-    fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
+    fn update(&mut self, _: f32, uptime_seconds: f32) {
         self.material.shader.run();
         self.material.shader.set_f(c"time", uptime_seconds);
     }

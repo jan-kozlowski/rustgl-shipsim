@@ -1,6 +1,6 @@
 use std::ffi::CStr;
 
-use anyhow::anyhow;
+use anyhow::bail;
 use gl::{
     COMPILE_STATUS, FRAGMENT_SHADER, INFO_LOG_LENGTH, LINK_STATUS, TRUE, VERTEX_SHADER, types::*,
 };
@@ -13,8 +13,6 @@ struct Shader {
 
 pub struct ShaderProgram {
     pub id: GLuint,
-    vertex_shader: Shader,
-    fragment_shader: Shader,
 }
 
 impl ShaderProgram {
@@ -27,22 +25,20 @@ impl ShaderProgram {
             gl::AttachShader(id, vertex_shader.id);
             gl::AttachShader(id, fragment_shader.id);
             gl::LinkProgram(id);
-            let shader = Self {
-                id,
-                vertex_shader,
-                fragment_shader,
-            };
+            let shader = Self { id };
 
             let mut success = 0;
             gl::GetProgramiv(id, LINK_STATUS, &mut success);
-            if success != 0 {
-                Ok(shader)
-            } else {
-                Err(anyhow!(
+            if success == 0 {
+                bail!(
                     "failed to link shader program: {}",
                     get_info_log(id, gl::GetProgramiv, gl::GetProgramInfoLog)
-                ))
+                )
             }
+
+            gl::DetachShader(shader.id, vertex_shader.id);
+            gl::DetachShader(shader.id, fragment_shader.id);
+            Ok(shader)
         }
     }
 
@@ -93,10 +89,10 @@ fn compile_shader(source: &CStr, shader_type: GLenum) -> anyhow::Result<Shader> 
         if success != 0 {
             Ok(shader)
         } else {
-            Err(anyhow!(
+            bail!(
                 "failed to compile shader: {}",
                 get_info_log(shader.id, gl::GetShaderiv, gl::GetShaderInfoLog)
-            ))
+            )
         }
     }
 }

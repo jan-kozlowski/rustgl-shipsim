@@ -5,8 +5,6 @@ pub struct Camera {
     pub near: f32,
     pub far: f32,
     pub aspect_ratio: f32,
-    pub position: V3,
-    pub target: V3,
     pub view: M4,
     pub projection: M4,
 }
@@ -27,8 +25,6 @@ impl Camera {
             near,
             far,
             aspect_ratio,
-            position,
-            target,
             view,
             projection,
         }
