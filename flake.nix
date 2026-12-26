@@ -1,5 +1,5 @@
 {
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs =
     { nixpkgs, ... }:
@@ -22,6 +22,7 @@
         # asset importer
         assimp
         zlib
+        glfw
       ];
     in
     {
@@ -30,9 +31,11 @@
           pkg-config
           cmake
           wayland-scanner
+          rustPlatform.bindgenHook
         ];
         buildInputs = runtimeLibs;
         LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath runtimeLibs;
+        RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
       };
     };
 }

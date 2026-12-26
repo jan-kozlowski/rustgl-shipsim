@@ -5,7 +5,7 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0.104"
-asset-importer = "0.9.0"
+asset-importer = { version = "0.9", features = ["system"] }
 bytemuck = "1.25.2"
 gl = "0.14.0"
 glfw = "0.63.0"
