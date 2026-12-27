@@ -116,6 +116,77 @@ impl Mul for M4 {
     }
 }
 
+macro_rules! vector {
+    (
+        $(#[$meta:meta])*
+        $vis:vis struct $name:ident {
+            $($fvis:vis $f:ident : f32), +$(,)?
+        }
+    ) => {
+        $(#[$meta])*
+        $vis struct $name {
+            $($fvis $f: f32),+
+        }
+
+        impl Vector for $name {
+            fn dot(&self, rhs: &Self) -> f32 {
+                0. $(+ self.$f * rhs.$f)+
+            }
+        }
+
+        impl $name {
+            pub fn new($($f: f32),+) -> Self {
+                Self { $($f),+ }
+            }
+        }
+
+        impl MulAssign<f32> for $name {
+            fn mul_assign(&mut self, rhs: f32) {
+                $(self.$f *= rhs;)+
+            }
+        }
+
+        impl Mul<f32> for $name {
+            type Output = Self;
+
+            fn mul(mut self, rhs: f32) -> Self::Output {
+                self *= rhs;
+                self
+            }
+        }
+
+        impl AddAssign for $name {
+            fn add_assign(&mut self, rhs: Self) {
+                $(self.$f += rhs.$f;)+
+            }
+        }
+
+        impl Add for $name {
+            type Output = Self;
+
+            fn add(mut self, rhs: Self) -> Self::Output {
+                self += rhs;
+                self
+            }
+        }
+
+        impl SubAssign for $name {
+            fn sub_assign(&mut self, rhs: Self) {
+                $(self.$f -= rhs.$f;)+
+            }
+        }
+
+        impl Sub for $name {
+            type Output = Self;
+
+            fn sub(mut self, rhs: Self) -> Self::Output {
+                self -= rhs;
+                self
+            }
+        }
+    };
+}
+
 pub trait Vector: Copy + Mul<f32, Output = Self> + Sub<Output = Self> {
     fn dot(&self, rhs: &Self) -> f32;
 
@@ -138,88 +209,28 @@ pub trait Vector: Copy + Mul<f32, Output = Self> + Sub<Output = Self> {
     }
 }
 
-#[repr(C)]
-#[derive(Default, Clone, Copy, Debug)]
-pub struct V2 {
-    pub x: f32,
-    pub y: f32,
-}
-
-impl Vector for V2 {
-    fn dot(&self, rhs: &Self) -> f32 {
-        self.x * rhs.x + self.y * rhs.y
+vector! {
+    #[repr(C)]
+    #[derive(Default, Clone, Copy, Debug)]
+    pub struct V2 {
+        pub x: f32,
+        pub y: f32,
     }
 }
 
-impl V2 {
-    pub fn new(x: f32, y: f32) -> Self {
-        Self { x, y }
+vector! {
+    #[repr(C)]
+    #[derive(Default, Clone, Copy, Debug)]
+    pub struct V3 {
+        pub x: f32,
+        pub y: f32,
+        pub z: f32,
     }
-}
-
-impl MulAssign<f32> for V2 {
-    fn mul_assign(&mut self, rhs: f32) {
-        self.x *= rhs;
-        self.y *= rhs;
-    }
-}
-
-impl Mul<f32> for V2 {
-    type Output = Self;
-
-    fn mul(mut self, rhs: f32) -> Self::Output {
-        self *= rhs;
-        self
-    }
-}
-
-impl AddAssign for V2 {
-    fn add_assign(&mut self, rhs: Self) {
-        self.x += rhs.x;
-        self.y += rhs.y;
-    }
-}
-
-impl Add for V2 {
-    type Output = Self;
-
-    fn add(mut self, rhs: Self) -> Self::Output {
-        self += rhs;
-        self
-    }
-}
-
-impl SubAssign for V2 {
-    fn sub_assign(&mut self, rhs: Self) {
-        self.x -= rhs.x;
-        self.y -= rhs.y;
-    }
-}
-
-impl Sub for V2 {
-    type Output = Self;
-
-    fn sub(mut self, rhs: Self) -> Self::Output {
-        self -= rhs;
-        self
-    }
-}
-
-#[repr(C)]
-#[derive(Default, Clone, Copy, Debug)]
-pub struct V3 {
-    pub x: f32,
-    pub y: f32,
-    pub z: f32,
 }
 
 impl V3 {
-    pub fn new(x: f32, y: f32, z: f32) -> Self {
-        Self { x, y, z }
-    }
-
     pub fn as_ptr(&self) -> *const f32 {
-        &self.x as *const f32
+        (self as *const Self).cast()
     }
 
     pub fn xz(&self) -> V2 {
@@ -257,63 +268,6 @@ impl V3 {
                 + model.data[2][2] * self.z
                 + model.data[2][3],
         )
-    }
-}
-
-impl Vector for V3 {
-    fn dot(&self, rhs: &Self) -> f32 {
-        self.x * rhs.x + self.y * rhs.y + self.z * rhs.z
-    }
-}
-
-impl MulAssign<f32> for V3 {
-    fn mul_assign(&mut self, rhs: f32) {
-        self.x *= rhs;
-        self.y *= rhs;
-        self.z *= rhs;
-    }
-}
-
-impl Mul<f32> for V3 {
-    type Output = Self;
-
-    fn mul(mut self, rhs: f32) -> Self::Output {
-        self *= rhs;
-        self
-    }
-}
-
-impl AddAssign for V3 {
-    fn add_assign(&mut self, rhs: Self) {
-        self.x += rhs.x;
-        self.y += rhs.y;
-        self.z += rhs.z;
-    }
-}
-
-impl Add for V3 {
-    type Output = Self;
-
-    fn add(mut self, rhs: Self) -> Self::Output {
-        self += rhs;
-        self
-    }
-}
-
-impl SubAssign for V3 {
-    fn sub_assign(&mut self, rhs: Self) {
-        self.x -= rhs.x;
-        self.y -= rhs.y;
-        self.z -= rhs.z;
-    }
-}
-
-impl Sub for V3 {
-    type Output = Self;
-
-    fn sub(mut self, rhs: Self) -> Self::Output {
-        self -= rhs;
-        self
     }
 }
 

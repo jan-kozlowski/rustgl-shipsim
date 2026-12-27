@@ -18,6 +18,6 @@ void main() {
     gl_Position = projection * view * position;
 
     frag_position = vec3(position);
-    normal = in_normal;
+    normal = mat3(model) * in_normal;
     tex_coord = in_tex_coord;
 }

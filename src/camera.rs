@@ -7,6 +7,7 @@ pub struct Camera {
     pub aspect_ratio: f32,
     pub view: M4,
     pub projection: M4,
+    pub position: V3,
 }
 
 impl Camera {
@@ -27,6 +28,7 @@ impl Camera {
             aspect_ratio,
             view,
             projection,
+            position,
         }
     }
 

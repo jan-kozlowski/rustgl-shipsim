@@ -101,6 +101,10 @@ fn submit(render_request: &RenderRequest, camera: &Camera) {
         .material
         .shader
         .set_m4(c"projection", &camera.projection);
+    render_request
+        .material
+        .shader
+        .set_v3(c"camera_position", &camera.position);
 
     if let Some(texture) = &render_request.material.texture {
         texture.bind(TEXTURE0);
