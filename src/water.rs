@@ -53,7 +53,8 @@ fn wave(position: &V2, direction: V2, steepness: f32, wave_length: f32, time: f3
 
 pub fn wave_offset(position: &V2, time: f32) -> V3 {
     wave(position, V2::new(1., -1.), 0.1, 5., time)
-        + wave(position, V2::new(1., 0.5), 0.5, 10., time)
+        + wave(position, V2::new(1., -0.5), 0.4, 10., time)
+        + wave(position, V2::new(-1., -1.), 0.3, 20., time)
 }
 
 pub fn buoyancy_force(position: &V3, time: f32, sphere_radius: f32) -> V3 {
