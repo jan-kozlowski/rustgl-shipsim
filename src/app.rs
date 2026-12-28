@@ -1,8 +1,8 @@
 extern crate gl;
 use crate::{asset_store::AssetStore, camera::Camera, renderer::Renderer, scene::Scene};
 use anyhow::anyhow;
-use glfw::{Context, Glfw, PWindow};
-use std::{cell::RefCell, rc::Rc, time::Instant};
+use glfw::{Action, Context, Glfw, GlfwReceiver, Key, PWindow, WindowEvent};
+use std::time::Instant;
 
 pub trait Tick {
     fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32);
@@ -15,11 +15,12 @@ struct State {
 }
 
 pub struct App {
-    state: Rc<RefCell<State>>,
+    state: State,
     renderer: Renderer,
     asset_store: AssetStore,
     window: PWindow,
     glfw: Glfw,
+    events: GlfwReceiver<(f64, WindowEvent)>,
 }
 
 impl App {
@@ -30,81 +31,101 @@ impl App {
             glfw::OpenGlProfileHint::Core,
         ));
 
-        let (mut window, _) = glfw
+        let (mut window, events) = glfw
             .create_window(300, 300, "openGL shipsim", glfw::WindowMode::Windowed)
             .ok_or_else(|| anyhow!("Failed to create window"))?;
         window.make_current();
         glfw.set_swap_interval(glfw::SwapInterval::None);
-
         gl::load_with(|procname| {
             window
                 .get_proc_address(procname)
                 .map_or(std::ptr::null(), |f| f as *const _)
         });
 
+        window.set_framebuffer_size_polling(true);
+        window.set_refresh_polling(true);
+        window.set_key_polling(true);
+
         let (width, height) = window.get_framebuffer_size();
         let camera = Camera::new(width, height);
         let renderer = Renderer::new();
         let asset_store = AssetStore::new()?;
-        let state = Rc::new(RefCell::new(State {
+        let state = State {
             scene: Scene::new(&asset_store),
             camera,
             start_time: Instant::now(),
-        }));
+        };
 
-        let mut app = Self {
+        Ok(Self {
             glfw,
             window,
             state,
             renderer,
             asset_store,
-        };
-
-        let state = Rc::clone(&app.state);
-        app.window
-            .set_framebuffer_size_callback(move |_window, width, height| {
-                unsafe {
-                    gl::Viewport(0, 0, width, height);
-                }
-                let mut state = state.borrow_mut();
-                state.camera.on_window_resize(width, height);
-            });
-
-        Ok(app)
+            events,
+        })
     }
 
     pub fn message_loop(mut self) {
-        let mut last = self.state.borrow().start_time;
+        let mut last = self.state.start_time;
         while !self.window.should_close() {
+            self.glfw.poll_events();
+            let events: Vec<_> = glfw::flush_messages(&self.events).collect();
+            for (_, event) in events {
+                self.handle_event(event);
+            }
+
             let now = Instant::now();
-            let uptime_seconds = self.state.borrow().start_time.elapsed().as_secs_f32();
+            let uptime_seconds = self.state.start_time.elapsed().as_secs_f32();
             let delta_time_seconds = (now - last).as_secs_f32();
             last = now;
 
             self.update(delta_time_seconds, uptime_seconds);
-            self.glfw.poll_events();
         }
     }
 
+    fn handle_event(&mut self, event: WindowEvent) {
+        match event {
+            WindowEvent::FramebufferSize(width, height) => self.reshape(width, height),
+            WindowEvent::Key(key, _, action, _) => self.keyboard(key, action),
+            _ => {}
+        }
+    }
+
+    fn reshape(&mut self, width: i32, height: i32) {
+        if width == 0 || height == 0 {
+            return;
+        }
+
+        unsafe {
+            gl::Viewport(0, 0, width, height);
+        }
+        self.state.camera.on_window_resize(width, height);
+    }
+
     fn redraw(&mut self) {
-        let state = self.state.borrow();
-        let uptime_seconds = state.start_time.elapsed().as_secs_f32();
+        let uptime_seconds = self.state.start_time.elapsed().as_secs_f32();
         self.renderer.render_scene(
-            &state.scene,
-            &state.camera,
+            &self.state.scene,
+            &self.state.camera,
             &self.asset_store,
             uptime_seconds,
         );
         self.window.swap_buffers();
     }
+
+    fn keyboard(&mut self, key: Key, action: Action) {
+        if matches!(action, Action::Press | Action::Release)
+            && let Key::Escape = key
+        {
+            self.window.set_should_close(true);
+        }
+    }
 }
 
 impl Tick for App {
     fn update(&mut self, delta_time_seconds: f32, uptime_seconds: f32) {
-        self.state
-            .borrow_mut()
-            .scene
-            .update(delta_time_seconds, uptime_seconds);
+        self.state.scene.update(delta_time_seconds, uptime_seconds);
         self.redraw();
     }
 }
