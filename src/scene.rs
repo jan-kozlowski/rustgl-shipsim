@@ -30,7 +30,7 @@ impl Scene {
         );
         let ship3 = Ship::large(
             Transform {
-                position: V3::new(12., 0., -10.),
+                position: V3::new(5., 0., -15.),
                 rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 90_f32.to_radians()),
             },
             asset_store,
@@ -42,8 +42,15 @@ impl Scene {
             },
             asset_store,
         );
+        let ship5 = Ship::small(
+            Transform {
+                position: V3::new(20., 0., -5.),
+                rotation: Quat::from_axis_angle(V3::new(0., 1., 0.), 90_f32.to_radians()),
+            },
+            asset_store,
+        );
 
-        let ships = vec![ship1, ship2, ship3, ship4];
+        let ships = vec![ship1, ship2, ship3, ship4, ship5];
         let water = Water::new(asset_store);
 
         Self { ships, water }
